@@ -4,7 +4,7 @@ import { literal, type QueryInterface } from 'sequelize';
  * 0003 — Datos de semilla (PROVISIONALES).
  *
  * ⚠ Pendiente de acordar con el clúster antes de la demo:
- *   - Rutas: qué perfiles son conductores (conductorId de las 15 rutas).
+ *   - Rutas: confirmar que los 12 perfiles son conductores (así está su semilla).
  *   - Reservas: los reserva_id reales (aquí res-0001…res-0014) y que sean
  *     reservas `completadas` donde participaron ambos perfiles.
  *   - Con menos de 5 viajes completados el MID asigna `nuevo` sin importar
@@ -12,9 +12,9 @@ import { literal, type QueryInterface } from 'sequelize';
  *     5 reservas completadas cada uno en la semilla de Reservas.
  *
  * Perfiles objetivo (si Reservas acompaña con sus datos):
- *   usr-01 conductor → confiable        usr-05 pasajero → confiable
- *   usr-02 ambos     → regular          usr-06 pasajero → en_observacion (403 en Reservas)
- *   usr-03 conductor → en_observacion   usr-07 pasajero → nuevo
+ *   usr-01 conductor → confiable        usr-05 ambos → confiable
+ *   usr-02 ambos     → regular          usr-06 ambos → en_observacion (403 en Reservas)
+ *   usr-03 conductor → en_observacion   usr-07 ambos → nuevo
  *   usr-04 conductor → nuevo
  *
  * Las fechas son relativas al momento de sembrar (now() - N días) para que la
@@ -22,19 +22,23 @@ import { literal, type QueryInterface } from 'sequelize';
  * nuevo unos días antes de presentarla.
  */
 
+// Roles alineados con la semilla de Rutas (Subete-UD/trip-forge): los 12
+// perfiles conducen una ruta (ruta-0001…ruta-0012 → usr-01…usr-12). Quien
+// además viaja como pasajero en estas calificaciones queda como `ambos`;
+// usr-01, usr-03 y usr-04 solo conducen.
 const PERFILES = [
   ['usr-01', 'Laura Gómez', 'laura.gomez@ejemplo.edu.co', 'conductor'],
   ['usr-02', 'Andrés Rojas', 'andres.rojas@ejemplo.edu.co', 'ambos'],
   ['usr-03', 'Camilo Pardo', 'camilo.pardo@ejemplo.edu.co', 'conductor'],
   ['usr-04', 'Valentina Ruiz', 'valentina.ruiz@ejemplo.edu.co', 'conductor'],
-  ['usr-05', 'Sofía Martínez', 'sofia.martinez@ejemplo.edu.co', 'pasajero'],
-  ['usr-06', 'Julián Herrera', 'julian.herrera@ejemplo.edu.co', 'pasajero'],
-  ['usr-07', 'Mariana López', 'mariana.lopez@ejemplo.edu.co', 'pasajero'],
-  ['usr-08', 'Daniel Castro', 'daniel.castro@ejemplo.edu.co', 'pasajero'],
+  ['usr-05', 'Sofía Martínez', 'sofia.martinez@ejemplo.edu.co', 'ambos'],
+  ['usr-06', 'Julián Herrera', 'julian.herrera@ejemplo.edu.co', 'ambos'],
+  ['usr-07', 'Mariana López', 'mariana.lopez@ejemplo.edu.co', 'ambos'],
+  ['usr-08', 'Daniel Castro', 'daniel.castro@ejemplo.edu.co', 'ambos'],
   ['usr-09', 'Paula Torres', 'paula.torres@ejemplo.edu.co', 'ambos'],
-  ['usr-10', 'Santiago Díaz', 'santiago.diaz@ejemplo.edu.co', 'pasajero'],
-  ['usr-11', 'Natalia Moreno', 'natalia.moreno@ejemplo.edu.co', 'pasajero'],
-  ['usr-12', 'Felipe Vargas', 'felipe.vargas@ejemplo.edu.co', 'pasajero'],
+  ['usr-10', 'Santiago Díaz', 'santiago.diaz@ejemplo.edu.co', 'ambos'],
+  ['usr-11', 'Natalia Moreno', 'natalia.moreno@ejemplo.edu.co', 'ambos'],
+  ['usr-12', 'Felipe Vargas', 'felipe.vargas@ejemplo.edu.co', 'ambos'],
 ] as const;
 
 // [reserva, de, para, estrellas, comentario, hace cuántos días]
