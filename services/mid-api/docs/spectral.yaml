@@ -1,0 +1,12 @@
+extends: ["spectral:oas"]
+rules:
+  info-contact: off
+  operation-description: off
+  # Regla propia: toda operación debe declarar su seguridad (aunque sea vacía, como /health).
+  operacion-con-seguridad:
+    description: Cada operación debe declarar `security` (alcances o lista vacía si es pública).
+    severity: error
+    given: "$.paths[*][get,post,put,patch,delete]"
+    then:
+      field: security
+      function: defined
