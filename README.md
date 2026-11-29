@@ -33,7 +33,7 @@ Este repositorio contiene **dos servicios independientes**:
 Construimos **dos microservicios separados** (`crud-api` y `mid-api`) en lugar de un monolito o un solo despliegue acoplado, porque:
 
 - **Aíslan responsabilidades:** el CRUD es dueño de los datos (perfiles y calificaciones en PostgreSQL); el MID no es dueño de datos básicos: aplica reglas de negocio combinando llamadas a otros servicios.
-- **Aíslan dependencias:** el CRUD solo necesita `express` y `pg`; el MID necesita clientes HTTP resilientes, tokens y el cliente de OpenAI Moderation. Una vulnerabilidad o actualización en uno no afecta al otro.
+- **Aíslan dependencias:** el CRUD solo necesita `express` y `sequelize` (con el driver `pg`); el MID necesita clientes HTTP resilientes, tokens y el cliente de OpenAI Moderation. Una vulnerabilidad o actualización en uno no afecta al otro.
 - **Aíslan ciclos de despliegue y escalado:** cada servicio tiene su propia imagen Docker, su propia URL estable y su propio ciclo de publicación. Si solo cambian las reglas de reputación, se redespliega únicamente el MID.
 - **Permite fallos controlados:** si el MID se cae, el CRUD sigue sirviendo perfiles (y viceversa); el MID degrada según su plan de degradación.
 
@@ -97,9 +97,9 @@ Subete-ServicePyC-TSNode/
 │   │   │   ├── config/             # env.ts: carga y valida variables de entorno (falla al arrancar si faltan)
 │   │   │   ├── middleware/         # Cabecera del gateway (401) y manejador del error común
 │   │   │   ├── modules/
-│   │   │   │   ├── perfiles/       # schemas (validación) → service (SQL) → controller → routes
+│   │   │   │   ├── perfiles/       # schemas (validación) → service (modelo Sequelize) → controller → routes
 │   │   │   │   └── calificaciones/ # ídem, con reglas 400/409 de calificación
-│   │   │   ├── db/                 # pool de PostgreSQL, migrador y migraciones (.sql con esquema y semilla)
+│   │   │   ├── db/                 # conexión Sequelize, modelos (Perfil, Calificacion), migraciones y semilla (Umzug)
 │   │   │   ├── app.ts              # arma Express: /health → cabecera → rutas → 404 → errores
 │   │   │   └── server.ts           # arranca, verifica la BD y apaga ordenadamente
 │   │   ├── tests/                  # pruebas unitarias y de API (sin necesidad de base de datos)
@@ -151,7 +151,8 @@ Reglas clave (historias P-HU1 y P-HU2):
 
 - Tablas: `perfiles` (`id`, `nombre`, `correo` **único**, `rol` ∈ `pasajero|conductor|ambos`, `activo`, `creado_en`) y `calificaciones` (`id`, `reserva_id`, `de_perfil_id`, `para_perfil_id`, `estrellas` 1–5, `comentario`, `creado_en`; **única por `reserva_id` + `de_perfil_id`**).
 - Estrellas fuera de 1–5 → `400`; **auto-calificación → `400 auto_calificacion`**; correo repetido → `409`; dos calificaciones de la misma reserva por el mismo autor → `409`.
-- Migraciones y semilla (pendiente de implementar): **12 perfiles** (`usr-01` … `usr-12`, los mismos IDs que usan los demás grupos) y 30 calificaciones coherentes con el clúster que dejan al menos un usuario **`confiable`** (usr-01), uno **`nuevo`** (usr-02) y uno **`en_observacion`** (usr-03). Los archivos `001_crear_esquema.sql` y `002_datos_semilla.sql` están en esqueleto (solo con la especificación en comentarios).
+- Persistencia con **Sequelize**: modelos `Perfil` y `Calificacion` en `src/db/models/` (un perfil hace y recibe muchas calificaciones). Las restricciones (correo único sin distinguir mayúsculas, CHECK de rol y estrellas, no auto-calificación, unicidad por reserva y autor) viven en la base, así que dos peticiones simultáneas nunca rompen las reglas.
+- Migraciones de Sequelize en `src/db/migraciones/` (ejecutadas con Umzug, registradas en `schema_migraciones`, cada una con `up` y `down`): `0001` perfiles, `0002` calificaciones y `0003` semilla **provisional** de **12 perfiles** (`usr-01` … `usr-12`) y 20 calificaciones con fechas relativas a la siembra. Los `reserva_id` y los conductores están pendientes de acordar con Reservas y Rutas.
 
 ### 3.2 `mid-api` — Puntaje de confianza y calificaciones validadas
 
@@ -193,7 +194,9 @@ Dentro del clúster Súbete, **al menos un grupo debe usar un lenguaje y un fram
 | Paquete | Tipo | Qué hace |
 | --- | --- | --- |
 | `express` | dependencia | Framework web: rutas, middlewares y manejo de errores |
-| `pg` | dependencia | Cliente de PostgreSQL: pool de conexiones y queries parametrizadas |
+| `sequelize` | dependencia | ORM: modelos `Perfil` y `Calificacion`, consultas parametrizadas y migraciones con `QueryInterface` |
+| `umzug` | dependencia | Ejecuta las migraciones de Sequelize en orden y registra cuáles ya se aplicaron |
+| `pg` | dependencia | Driver de PostgreSQL que usa Sequelize por debajo |
 | `dotenv` | dependencia | Carga las variables de entorno desde `.env` (sin subirlas a git) |
 | `typescript` | desarrollo | Compilador/typecheck (`tsc`) |
 | `tsx` | desarrollo | Ejecuta y observa TypeScript en desarrollo y en las pruebas |
@@ -256,7 +259,8 @@ cp .env.example .env          # Windows: copy .env.example .env
 # 2. crud-api
 cd services/crud-api
 npm ci
-npm run db:migrar             # aplica las migraciones (esquema y semilla: pendientes de implementar)
+npm run db:migrar             # aplica las migraciones pendientes (tablas y semilla)
+#   npm run db:revertir       # revierte la última migración
 npm run dev                   # http://localhost:3001
 
 # 3. mid-api (otra terminal)
