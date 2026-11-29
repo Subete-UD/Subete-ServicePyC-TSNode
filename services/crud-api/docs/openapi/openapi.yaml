@@ -58,7 +58,7 @@ paths:
       description: Los perfiles desactivados no aparecen. Ordenados por `id`.
       tags: [Perfiles]
       security:
-        - tokenGateway: ['perfiles:leer']
+        - clientCredentials: ['perfiles:leer']
           cabeceraSecreta: []
       parameters:
         - $ref: '#/components/parameters/Rol'
@@ -84,7 +84,7 @@ paths:
         - Correo repetido → `409 correo_ya_registrado`
       tags: [Perfiles]
       security:
-        - tokenGateway: ['perfiles:escribir']
+        - clientCredentials: ['perfiles:escribir']
           cabeceraSecreta: []
       requestBody:
         required: true
@@ -122,7 +122,7 @@ paths:
         porque sus calificaciones siguen siendo históricas.
       tags: [Perfiles]
       security:
-        - tokenGateway: ['perfiles:leer']
+        - clientCredentials: ['perfiles:leer']
           cabeceraSecreta: []
       responses:
         '200':
@@ -141,7 +141,7 @@ paths:
       description: Reemplaza los campos editables. `409 correo_ya_registrado` si el correo es de otro perfil.
       tags: [Perfiles]
       security:
-        - tokenGateway: ['perfiles:escribir']
+        - clientCredentials: ['perfiles:escribir']
           cabeceraSecreta: []
       requestBody:
         required: true
@@ -170,7 +170,7 @@ paths:
       description: Marca `activo = false`; el registro se conserva por sus calificaciones.
       tags: [Perfiles]
       security:
-        - tokenGateway: ['perfiles:escribir']
+        - clientCredentials: ['perfiles:escribir']
           cabeceraSecreta: []
       responses:
         '204': { description: Perfil desactivado }
@@ -187,7 +187,7 @@ paths:
       description: Ordenadas de la más reciente a la más antigua.
       tags: [Calificaciones]
       security:
-        - tokenGateway: ['perfiles:leer']
+        - clientCredentials: ['perfiles:leer']
           cabeceraSecreta: []
       parameters:
         - name: paraPerfilId
@@ -224,7 +224,7 @@ paths:
         - misma reserva y mismo autor → `409 calificacion_duplicada`
       tags: [Calificaciones]
       security:
-        - tokenGateway: ['calificaciones:escribir']
+        - clientCredentials: ['calificaciones:escribir']
           cabeceraSecreta: []
       requestBody:
         required: true
@@ -270,7 +270,7 @@ paths:
 
 components:
   securitySchemes:
-    tokenGateway:
+    clientCredentials:
       type: oauth2
       description: |
         JWT de corta duración emitido por el API Gateway con el flujo Client
@@ -279,7 +279,7 @@ components:
         el alcance que el gateway exige.
       flows:
         clientCredentials:
-          tokenUrl: /token
+          tokenUrl: http://localhost:8080/token
           scopes:
             'perfiles:leer': Consultar perfiles y calificaciones
             'perfiles:escribir': Crear, editar y desactivar perfiles (propuesta)
