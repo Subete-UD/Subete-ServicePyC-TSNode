@@ -37,9 +37,12 @@ export const DIAS_RECIENTES = 30;
  */
 export function promedioPonderado(calificaciones: Estrella[], ahora: Date): number {
   //Cuando no hay calificaciones, devuelve 0
-  if (calificaciones == undefined) {
+  //en caso de que no tenga calificaciones, se retorna 0 también
+  if (calificaciones == undefined || calificaciones.length == 0) {
     return 0;
   }
+
+
 
   //filtrar solo por -para_perfil_id-, _ca:
   //traer todas las fechas del perfil
@@ -95,7 +98,7 @@ export function calcularPuntaje(promedio: number, tasa_canceladas: number): numb
  *   3. en_observacion  → puntaje < 3.5 o tasa de cancelación > 30%
  *   4. regular         → el resto
  */
-export function asignarInsignia(puntaje: number, tasa_cancelacion:number, viajes_completados: number): Insignia {
+export function asignarInsignia(puntaje: number, tasa_cancelacion: number, viajes_completados: number): Insignia {
   let insignia: Insignia = 'regular';
   // export type Insignia = 'nuevo' | 'confiable' | 'en_observacion' | 'regular';
   if (viajes_completados < 5) {

@@ -1,0 +1,4773 @@
+command: 'st run docs/openapi/openapi.yaml --url http://localhost:3002 --header x-gateway-secret: [Filtered] --include-path /perfiles/{id}/puntaje --include-path /calificaciones/validadas --report har --report-har-path .\schemathesis.har --report vcr --report-preserve-bytes --report-vcr-path .\schemathesis.vcr.yaml'
+recorded_with: 'Schemathesis 4.34.4'
+seed: 215673516378917305638580491008785889448
+http_interactions:
+- id: '0BhBsD'
+  status: 'SUCCESS'
+  generation:
+    time: 0.000522600003023399
+    mode: positive
+  components:
+  phase:
+    name: 'examples'
+    data: {}
+  recorded_at: '2026-11-28T23:28:19.883016+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "0BhBsD"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "119"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJyZXNlcnZhSWQiOiAicmVzLTAwMDEiLCAiZGVJZCI6ICJ1c3ItMTIiLCAicGFyYUlkIjogInVzci0wNSIsICJlc3RyZWxsYXMiOiA0LCAiY29tZW50YXJpbyI6ICJWaWFqZSBwdW50dWFsIHkgYW1hYmxlIn0='
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.032597'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "111"
+      "etag":
+      - "W/\"6f-EguSqw3eIzsauZqrH2DwbHhMTfg\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:19 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJyZXNlcnZhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGxhIHJlc2VydmEgcmVzLTAwMDEiLCJkZXRhbGxlIjp7InJlc2VydmFJZCI6InJlcy0wMDAxIn19'
+    http_version: '1.1'
+- id: 'R0vl2H'
+  status: 'SUCCESS'
+  generation:
+    time: 0.00629780000235769
+    mode: positive
+  components:
+  phase:
+    name: 'examples'
+    data: {}
+  recorded_at: '2026-11-28T23:28:19.897947+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "R0vl2H"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "119"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJyZXNlcnZhSWQiOiAicmVzLTAwMDEiLCAiZGVJZCI6ICJ1c3ItMTIiLCAicGFyYUlkIjogInVzci0wNSIsICJlc3RyZWxsYXMiOiA0LCAiY29tZW50YXJpbyI6ICJWaWFqZSBwdW50dWFsIHkgYW1hYmxlIn0='
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.005205'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "111"
+      "etag":
+      - "W/\"6f-EguSqw3eIzsauZqrH2DwbHhMTfg\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:19 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJyZXNlcnZhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGxhIHJlc2VydmEgcmVzLTAwMDEiLCJkZXRhbGxlIjp7InJlc2VydmFJZCI6InJlcy0wMDAxIn19'
+    http_version: '1.1'
+- id: 'lrzAaM'
+  status: 'SUCCESS'
+  generation:
+    time: 0.004673600000387523
+    mode: positive
+  components:
+  phase:
+    name: 'examples'
+    data: {}
+  recorded_at: '2026-11-28T23:28:19.919644+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "lrzAaM"
+
+  response:
+    status:
+      code: '200'
+      message: "OK"
+    elapsed: '0.00945'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "104"
+      "etag":
+      - "W/\"68-1e3FcJY3NbWdD0yW4Hvm3DkIILo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:19 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJwdW50YWplIjo1LCJpbnNpZ25pYSI6ImNvbmZpYWJsZSIsInRhc2FDYW5jZWxhY2lvbiI6MCwidmlhamVzQ29tcGxldGFkb3MiOjEwLCJ0b3RhbENhbGlmaWNhY2lvbmVzIjoxMH0='
+    http_version: '1.1'
+- id: 'yvBW2l'
+  status: 'SKIP'
+  generation:
+    time: 0.004673600000387523
+    mode: positive
+  components:
+  phase:
+    name: 'examples'
+    data: {}
+  recorded_at: '2026-11-28T23:28:19.924480+00:00'
+  checks: []
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "X-Schemathesis-TestCaseId":
+      - "yvBW2l"
+
+  response:
+    status:
+      code: '401'
+      message: "Unauthorized"
+    elapsed: '0.002721'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "149"
+      "etag":
+      - "W/\"95-6fIyEAC6Ok5ZS4NBZfGa7+daEfM\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:19 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJjYWJlY2VyYV9nYXRld2F5X2ludmFsaWRhIiwibWVuc2FqZSI6IkxhIHBldGljacOzbiBubyB0cmFlIGxhIGNhYmVjZXJhIHNlY3JldGEgZGVsIEFQSSBHYXRld2F5IiwiZGV0YWxsZSI6eyJjYWJlY2VyYSI6IngtZ2F0ZXdheS1zZWNyZXQifX0='
+    http_version: '1.1'
+- id: 'iOodTQ'
+  status: 'SKIP'
+  generation:
+    time: 0.004673600000387523
+    mode: positive
+  components:
+  phase:
+    name: 'examples'
+    data: {}
+  recorded_at: '2026-11-28T23:28:19.928962+00:00'
+  checks: []
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "X-Gateway-Secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "iOodTQ"
+
+  response:
+    status:
+      code: '401'
+      message: "Unauthorized"
+    elapsed: '0.002567'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "149"
+      "etag":
+      - "W/\"95-6fIyEAC6Ok5ZS4NBZfGa7+daEfM\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:19 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJjYWJlY2VyYV9nYXRld2F5X2ludmFsaWRhIiwibWVuc2FqZSI6IkxhIHBldGljacOzbiBubyB0cmFlIGxhIGNhYmVjZXJhIHNlY3JldGEgZGVsIEFQSSBHYXRld2F5IiwiZGV0YWxsZSI6eyJjYWJlY2VyYSI6IngtZ2F0ZXdheS1zZWNyZXQifX0='
+    http_version: '1.1'
+- id: 'U3fn6h'
+  status: 'SKIP'
+  generation:
+    time: 0.004673600000387523
+    mode: positive
+  components:
+  phase:
+    name: 'examples'
+    data: {}
+  recorded_at: '2026-11-28T23:28:19.933169+00:00'
+  checks: []
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "Authorization":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "U3fn6h"
+
+  response:
+    status:
+      code: '401'
+      message: "Unauthorized"
+    elapsed: '0.002516'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "149"
+      "etag":
+      - "W/\"95-6fIyEAC6Ok5ZS4NBZfGa7+daEfM\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:19 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJjYWJlY2VyYV9nYXRld2F5X2ludmFsaWRhIiwibWVuc2FqZSI6IkxhIHBldGljacOzbiBubyB0cmFlIGxhIGNhYmVjZXJhIHNlY3JldGEgZGVsIEFQSSBHYXRld2F5IiwiZGV0YWxsZSI6eyJjYWJlY2VyYSI6IngtZ2F0ZXdheS1zZWNyZXQifX0='
+    http_version: '1.1'
+- id: 'FqrPrj'
+  status: 'SUCCESS'
+  generation:
+    time: 0.001268500000151107
+    mode: positive
+  components:
+    header:
+      mode: 'positive'
+    body:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Example value"
+      location: null
+      parameter: "application/json"
+      parameter_location: "body"
+  recorded_at: '2026-11-28T23:28:20.033295+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "FqrPrj"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "119"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJyZXNlcnZhSWQiOiAicmVzLTAwMDEiLCAiZGVJZCI6ICJ1c3ItMTIiLCAicGFyYUlkIjogInVzci0wNSIsICJlc3RyZWxsYXMiOiA0LCAiY29tZW50YXJpbyI6ICJWaWFqZSBwdW50dWFsIHkgYW1hYmxlIn0='
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.005324'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "111"
+      "etag":
+      - "W/\"6f-EguSqw3eIzsauZqrH2DwbHhMTfg\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJyZXNlcnZhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGxhIHJlc2VydmEgcmVzLTAwMDEiLCJkZXRhbGxlIjp7InJlc2VydmFJZCI6InJlcy0wMDAxIn19'
+    http_version: '1.1'
+- id: 'Mdq2Fx'
+  status: 'SUCCESS'
+  generation:
+    time: 2.1200001356191933e-05
+    mode: negative
+  components:
+    header:
+      mode: 'positive'
+    body:
+      mode: 'negative'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Missing request body"
+      location: null
+      parameter: null
+      parameter_location: "body"
+  recorded_at: '2026-11-28T23:28:20.036408+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "Mdq2Fx"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001436'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "135"
+      "etag":
+      - "W/\"87-tBBEFGPJKqyCxRyvrvGrvVSaspY\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJFbCBjdWVycG8gZGViZSBzZXIgdW4gb2JqZXRvIEpTT04iXX19'
+    http_version: '1.1'
+- id: 'o4hrZI'
+  status: 'SUCCESS'
+  generation:
+    time: 1.6000001778593287e-05
+    mode: negative
+  components:
+    header:
+      mode: 'negative'
+    body:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Missing `X-Gateway-Secret` at header"
+      location: null
+      parameter: "X-Gateway-Secret"
+      parameter_location: "header"
+  recorded_at: '2026-11-28T23:28:20.039931+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "X-Schemathesis-TestCaseId":
+      - "o4hrZI"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "119"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJyZXNlcnZhSWQiOiAicmVzLTAwMDEiLCAiZGVJZCI6ICJ1c3ItMTIiLCAicGFyYUlkIjogInVzci0wNSIsICJlc3RyZWxsYXMiOiA0LCAiY29tZW50YXJpbyI6ICJWaWFqZSBwdW50dWFsIHkgYW1hYmxlIn0='
+  response:
+    status:
+      code: '401'
+      message: "Unauthorized"
+    elapsed: '0.001766'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "149"
+      "etag":
+      - "W/\"95-6fIyEAC6Ok5ZS4NBZfGa7+daEfM\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJjYWJlY2VyYV9nYXRld2F5X2ludmFsaWRhIiwibWVuc2FqZSI6IkxhIHBldGljacOzbiBubyB0cmFlIGxhIGNhYmVjZXJhIHNlY3JldGEgZGVsIEFQSSBHYXRld2F5IiwiZGV0YWxsZSI6eyJjYWJlY2VyYSI6IngtZ2F0ZXdheS1zZWNyZXQifX0='
+    http_version: '1.1'
+- id: 'UvuU3R'
+  status: 'FAILURE'
+  generation:
+    time: 9.199997293762863e-06
+    mode: negative
+  components:
+    header:
+      mode: 'positive'
+    body:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: TRACE"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.043225+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'FAILURE'
+      message: 'Wrong response to undeclared method'
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'TRACE'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "UvuU3R"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "119"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJyZXNlcnZhSWQiOiAicmVzLTAwMDEiLCAiZGVJZCI6ICJ1c3ItMTIiLCAicGFyYUlkIjogInVzci0wNSIsICJlc3RyZWxsYXMiOiA0LCAiY29tZW50YXJpbyI6ICJWaWFqZSBwdW50dWFsIHkgYW1hYmxlIn0='
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.001627'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "160"
+      "etag":
+      - "W/\"a0-dUKuOGT98DH+04NzD1hCvPufD+Y\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gVFJBQ0UgL2NhbGlmaWNhY2lvbmVzL3ZhbGlkYWRhcyIsImRldGFsbGUiOnsibWV0b2RvIjoiVFJBQ0UiLCJydXRhIjoiL2NhbGlmaWNhY2lvbmVzL3ZhbGlkYWRhcyJ9fQ=='
+    http_version: '1.1'
+- id: 'cH2oeI'
+  status: 'SUCCESS'
+  generation:
+    time: 0.0005784999993920792
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Default positive test case"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.119999+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "cH2oeI"
+
+  response:
+    status:
+      code: '200'
+      message: "OK"
+    elapsed: '0.008671'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "104"
+      "etag":
+      - "W/\"68-1e3FcJY3NbWdD0yW4Hvm3DkIILo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJwdW50YWplIjo1LCJpbnNpZ25pYSI6ImNvbmZpYWJsZSIsInRhc2FDYW5jZWxhY2lvbiI6MCwidmlhamVzQ29tcGxldGFkb3MiOjEwLCJ0b3RhbENhbGlmaWNhY2lvbmVzIjoxMH0='
+    http_version: '1.1'
+- id: 'HOKM3o'
+  status: 'SUCCESS'
+  generation:
+    time: 2.2899999748915434e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'negative'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Missing `X-Gateway-Secret` at header"
+      location: null
+      parameter: "X-Gateway-Secret"
+      parameter_location: "header"
+  recorded_at: '2026-11-28T23:28:20.122998+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "X-Schemathesis-TestCaseId":
+      - "HOKM3o"
+
+  response:
+    status:
+      code: '401'
+      message: "Unauthorized"
+    elapsed: '0.001417'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "149"
+      "etag":
+      - "W/\"95-6fIyEAC6Ok5ZS4NBZfGa7+daEfM\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJjYWJlY2VyYV9nYXRld2F5X2ludmFsaWRhIiwibWVuc2FqZSI6IkxhIHBldGljacOzbiBubyB0cmFlIGxhIGNhYmVjZXJhIHNlY3JldGEgZGVsIEFQSSBHYXRld2F5IiwiZGV0YWxsZSI6eyJjYWJlY2VyYSI6IngtZ2F0ZXdheS1zZWNyZXQifX0='
+    http_version: '1.1'
+- id: 'aHfhcw'
+  status: 'SUCCESS'
+  generation:
+    time: 1.3699998817173764e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: TRACE"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.126078+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'TRACE'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "aHfhcw"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.00159'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "158"
+      "etag":
+      - "W/\"9e-BWRj/tCKG09IxzxqdjdH/RHipr0\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gVFJBQ0UgL3BlcmZpbGVzL3Vzci0wMS9wdW50YWplIiwiZGV0YWxsZSI6eyJtZXRvZG8iOiJUUkFDRSIsInJ1dGEiOiIvcGVyZmlsZXMvdXNyLTAxL3B1bnRhamUifX0='
+    http_version: '1.1'
+- id: 'SmMr1Y'
+  status: 'SUCCESS'
+  generation:
+    time: 1.3100001524435356e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: QUERY"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.128865+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'QUERY'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "SmMr1Y"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.001502'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "158"
+      "etag":
+      - "W/\"9e-vXzG99YK/JJosU5l2iUTDcprjmA\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gUVVFUlkgL3BlcmZpbGVzL3Vzci0wMS9wdW50YWplIiwiZGV0YWxsZSI6eyJtZXRvZG8iOiJRVUVSWSIsInJ1dGEiOiIvcGVyZmlsZXMvdXNyLTAxL3B1bnRhamUifX0='
+    http_version: '1.1'
+- id: 'EB6eLY'
+  status: 'SUCCESS'
+  generation:
+    time: 1.3699998817173764e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: PUT"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.132594+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'PUT'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "EB6eLY"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.002161'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "154"
+      "etag":
+      - "W/\"9a-49ZdW9L0u/pWgfR+dvwzG+x+Jl4\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gUFVUIC9wZXJmaWxlcy91c3ItMDEvcHVudGFqZSIsImRldGFsbGUiOnsibWV0b2RvIjoiUFVUIiwicnV0YSI6Ii9wZXJmaWxlcy91c3ItMDEvcHVudGFqZSJ9fQ=='
+    http_version: '1.1'
+- id: 'BsxuCX'
+  status: 'SUCCESS'
+  generation:
+    time: 1.7399997886968777e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: POST"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.135472+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "BsxuCX"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.001422'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "156"
+      "etag":
+      - "W/\"9c-VrPorcnxr3X1aGzsmuRczLFVHdk\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gUE9TVCAvcGVyZmlsZXMvdXNyLTAxL3B1bnRhamUiLCJkZXRhbGxlIjp7Im1ldG9kbyI6IlBPU1QiLCJydXRhIjoiL3BlcmZpbGVzL3Vzci0wMS9wdW50YWplIn19'
+    http_version: '1.1'
+- id: 'NXhHBf'
+  status: 'SUCCESS'
+  generation:
+    time: 1.4099998224992305e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: PATCH"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.138312+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'PATCH'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "NXhHBf"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.001526'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "158"
+      "etag":
+      - "W/\"9e-a+e8ZTYfpKXfiHL1klMn2gJLJEc\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gUEFUQ0ggL3BlcmZpbGVzL3Vzci0wMS9wdW50YWplIiwiZGV0YWxsZSI6eyJtZXRvZG8iOiJQQVRDSCIsInJ1dGEiOiIvcGVyZmlsZXMvdXNyLTAxL3B1bnRhamUifX0='
+    http_version: '1.1'
+- id: '9zYog6'
+  status: 'SUCCESS'
+  generation:
+    time: 1.4899997040629387e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: OPTIONS"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.141030+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'OPTIONS'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "9zYog6"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '200'
+      message: "OK"
+    elapsed: '0.001413'
+    headers:
+      "allow":
+      - "GET, HEAD"
+      "content-length":
+      - "9"
+      "content-type":
+      - "text/plain"
+      "x-content-type-options":
+      - "nosniff"
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'ISO-8859-1'
+      base64_string: 'R0VULCBIRUFE'
+    http_version: '1.1'
+- id: '7ZWBrO'
+  status: 'SUCCESS'
+  generation:
+    time: 1.4199998986441642e-05
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'positive'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Unspecified HTTP method: DELETE"
+      location: null
+      parameter: null
+      parameter_location: null
+  recorded_at: '2026-11-28T23:28:20.143649+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'DELETE'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "7ZWBrO"
+      "Content-Length":
+      - "0"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.001324'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "160"
+      "etag":
+      - "W/\"a0-4wvKKDTwlqrxQt7TzmbePfy1Mn0\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJydXRhX25vX2VuY29udHJhZGEiLCJtZW5zYWplIjoiTm8gZXhpc3RlIGVsIHJlY3Vyc28gREVMRVRFIC9wZXJmaWxlcy91c3ItMDEvcHVudGFqZSIsImRldGFsbGUiOnsibWV0b2RvIjoiREVMRVRFIiwicnV0YSI6Ii9wZXJmaWxlcy91c3ItMDEvcHVudGFqZSJ9fQ=='
+    http_version: '1.1'
+- id: 'TOlXfi'
+  status: 'SUCCESS'
+  generation:
+    time: 3.00002284348011e-07
+    mode: negative
+  components:
+    path:
+      mode: 'positive'
+    header:
+      mode: 'negative'
+  phase:
+    name: 'coverage'
+    data: 
+      description: "Malformed Content-Type: multipart/form-data without boundary"
+      location: "/"
+      parameter: "Content-Type"
+      parameter_location: "header"
+  recorded_at: '2026-11-28T23:28:20.158283+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "Content-Type":
+      - "multipart/form-data"
+      "X-Schemathesis-TestCaseId":
+      - "TOlXfi"
+
+  response:
+    status:
+      code: '200'
+      message: "OK"
+    elapsed: '0.013287'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "104"
+      "etag":
+      - "W/\"68-1e3FcJY3NbWdD0yW4Hvm3DkIILo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJwdW50YWplIjo1LCJpbnNpZ25pYSI6ImNvbmZpYWJsZSIsInRhc2FDYW5jZWxhY2lvbiI6MCwidmlhamVzQ29tcGxldGFkb3MiOjEwLCJ0b3RhbENhbGlmaWNhY2lvbmVzIjoxMH0='
+    http_version: '1.1'
+- id: 'gdP9wD'
+  status: 'FAILURE'
+  generation:
+    time: 0.04243090000090888
+    mode: negative
+  components:
+    body:
+      mode: 'negative'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.235161+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'FAILURE'
+      message: 'Server error'
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "gdP9wD"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "1"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'AA=='
+  response:
+    status:
+      code: '500'
+      message: "Internal Server Error"
+    elapsed: '0.006182'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "95"
+      "etag":
+      - "W/\"5f-MpR2tNaRDwrIF76KYvkFpVQXK1c\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJlcnJvcl9pbnRlcm5vIiwibWVuc2FqZSI6Ik9jdXJyacOzIHVuIGVycm9yIGluZXNwZXJhZG8gZW4gZWwgc2VydmljaW8iLCJkZXRhbGxlIjp7fX0='
+    http_version: '1.1'
+- id: 'dxC6BX'
+  status: 'FAILURE'
+  generation:
+    time: 0.09018809999906807
+    mode: positive
+  components:
+    body:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.340491+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "dxC6BX"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "67"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJkZUlkIjogIiIsICJlc3RyZWxsYXMiOiAxLCAicGFyYUlkIjogIiIsICJyZXNlcnZhSWQiOiAicmVzLTAwMDEifQ=='
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001773'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "183"
+      "etag":
+      - "W/\"b7-eUupE2lMdmKt6LPCkbHLG36g/jc\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJkZUlkOiByZXF1ZXJpZG8sIGZvcm1hdG8gZGUgaWQgdsOhbGlkbyIsInBhcmFJZDogcmVxdWVyaWRvLCBmb3JtYXRvIGRlIGlkIHbDoWxpZG8iXX19'
+    http_version: '1.1'
+- id: '4zsknH'
+  status: 'FAILURE'
+  generation:
+    time: 0.002699200002098223
+    mode: positive
+  components:
+    body:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.367224+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "4zsknH"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "67"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJkZUlkIjogIiIsICJlc3RyZWxsYXMiOiAxLCAicGFyYUlkIjogIiIsICJyZXNlcnZhSWQiOiAicmVzLTAwMDEifQ=='
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001809'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "183"
+      "etag":
+      - "W/\"b7-eUupE2lMdmKt6LPCkbHLG36g/jc\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJkZUlkOiByZXF1ZXJpZG8sIGZvcm1hdG8gZGUgaWQgdsOhbGlkbyIsInBhcmFJZDogcmVxdWVyaWRvLCBmb3JtYXRvIGRlIGlkIHbDoWxpZG8iXX19'
+    http_version: '1.1'
+- id: 'gusuMS'
+  status: 'FAILURE'
+  generation:
+    time: 0.003015999998751795
+    mode: negative
+  components:
+    body:
+      mode: 'negative'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.397529+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'FAILURE'
+      message: 'Server error'
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/calificaciones/validadas'
+    method: 'POST'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "gusuMS"
+      "Content-Type":
+      - "application/json"
+      "Content-Length":
+      - "1"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'AA=='
+  response:
+    status:
+      code: '500'
+      message: "Internal Server Error"
+    elapsed: '0.003004'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "95"
+      "etag":
+      - "W/\"5f-MpR2tNaRDwrIF76KYvkFpVQXK1c\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJlcnJvcl9pbnRlcm5vIiwibWVuc2FqZSI6Ik9jdXJyacOzIHVuIGVycm9yIGluZXNwZXJhZG8gZW4gZWwgc2VydmljaW8iLCJkZXRhbGxlIjp7fX0='
+    http_version: '1.1'
+- id: 'YpWppk'
+  status: 'SUCCESS'
+  generation:
+    time: 0.008689899997989414
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.841839+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/usr-01/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "YpWppk"
+
+  response:
+    status:
+      code: '200'
+      message: "OK"
+    elapsed: '0.010824'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "104"
+      "etag":
+      - "W/\"68-1e3FcJY3NbWdD0yW4Hvm3DkIILo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJwdW50YWplIjo1LCJpbnNpZ25pYSI6ImNvbmZpYWJsZSIsInRhc2FDYW5jZWxhY2lvbiI6MCwidmlhamVzQ29tcGxldGFkb3MiOjEwLCJ0b3RhbENhbGlmaWNhY2lvbmVzIjoxMH0='
+    http_version: '1.1'
+- id: 'a2iqUQ'
+  status: 'FAILURE'
+  generation:
+    time: 0.003654899999673944
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.866107+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%0B/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "a2iqUQ"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.002123'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'ZV0CQx'
+  status: 'FAILURE'
+  generation:
+    time: 0.0026152999998885207
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.888556+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%13/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "ZV0CQx"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001947'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'VPXOEN'
+  status: 'FAILURE'
+  generation:
+    time: 0.004695399999036454
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.917333+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%15/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "VPXOEN"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.002618'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'ovLzBi'
+  status: 'FAILURE'
+  generation:
+    time: 0.0034998000010091346
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.945395+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%3E/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "ovLzBi"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.002406'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'Ys2Xhv'
+  status: 'FAILURE'
+  generation:
+    time: 0.002972599999338854
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.970795+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%C2%9E%14iQ%C3%AD%F0%B8%88%B5/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "Ys2Xhv"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001714'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'nBG4Ij'
+  status: 'FAILURE'
+  generation:
+    time: 0.005004399998142617
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:20.995176+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%C2%9E%14iQ%C3%AD%F0%B8%88%B5%F1%A8%B1%87%C3%A6%C2%AF%F1%A1%8E%B4/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "nBG4Ij"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.002273'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: '64NjGx'
+  status: 'FAILURE'
+  generation:
+    time: 0.002430200001981575
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.008602+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%C2%9E%14iQ%C3%AD%F0%B8%88%B5%F1%A8%B1%87%C3%A6%C2%AF%F1%A1%8E%B4%C3%8E/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "64NjGx"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001816'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:20 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'Chav8p'
+  status: 'FAILURE'
+  generation:
+    time: 0.002699099997698795
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.020321+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%C2%9E%14iQ%C3%AD%F0%B8%88%B5%F1%A8%B1%87%C3%A6%C2%AF%F1%A1%8E%B4%C3%8E/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "Chav8p"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001865'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'tUnpWr'
+  status: 'FAILURE'
+  generation:
+    time: 0.0031148000016401056
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.032331+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%C2%9E%14iQ%C3%AD%F0%B8%88%B5%F1%A8%B1%87%C3%A6%C2%AF%F1%A1%8E%B4%C3%8E/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "tUnpWr"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001796'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: '13Tu4p'
+  status: 'FAILURE'
+  generation:
+    time: 0.0023254000007000286
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.042666+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%3E/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "13Tu4p"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001715'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'LgZfsR'
+  status: 'FAILURE'
+  generation:
+    time: 0.0025483999997959472
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.059954+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%0D/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "LgZfsR"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001505'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'jrrmLL'
+  status: 'FAILURE'
+  generation:
+    time: 0.002071599999908358
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.070371+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%0F/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "jrrmLL"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001582'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'NWw7ch'
+  status: 'FAILURE'
+  generation:
+    time: 0.002602399999886984
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.081520+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%11/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "NWw7ch"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001977'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'MgglXH'
+  status: 'FAILURE'
+  generation:
+    time: 0.002340600000025006
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.093714+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%1F/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "MgglXH"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001601'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'cELpbr'
+  status: 'FAILURE'
+  generation:
+    time: 0.00214609999966342
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.108489+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%29/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "cELpbr"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.005778'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'Gjjbhq'
+  status: 'FAILURE'
+  generation:
+    time: 0.0035748000009334646
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.121673+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%2B/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "Gjjbhq"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001364'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'LsVpJs'
+  status: 'FAILURE'
+  generation:
+    time: 0.001757400001224596
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.130897+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%2C/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "LsVpJs"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001963'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'LOCOT0'
+  status: 'FAILURE'
+  generation:
+    time: 0.0017127999999502208
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.139540+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%3C/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "LOCOT0"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001352'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: 'yu7q6I'
+  status: 'SUCCESS'
+  generation:
+    time: 0.002655200001754565
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.162695+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/0/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "yu7q6I"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.003771'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-R0P41Pa2dL0m5Uw7MudtzP+jKHM\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgMCIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'aXmnDF'
+  status: 'SUCCESS'
+  generation:
+    time: 0.0017861999986052979
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.176623+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/1/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "aXmnDF"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.003519'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-wQ65MIQVIjQA5P1XwA6vJjT04V8\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgMSIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'D75ni9'
+  status: 'SUCCESS'
+  generation:
+    time: 0.0021722000019508414
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.184901+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/4/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "D75ni9"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.003435'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-G/z2XusgkMSqxDVhtR0klu+Ejyo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgNCIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'PCJMat'
+  status: 'SUCCESS'
+  generation:
+    time: 0.002325699999346398
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.192838+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/6/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "PCJMat"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.003311'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-m25RlsAoo5l4FGGrcqY6hVYc8gI\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgNiIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'Cs5Q3T'
+  status: 'FAILURE'
+  generation:
+    time: 0.0020484999986365438
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.199213+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%3B/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "Cs5Q3T"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.001424'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'
+- id: '51RwDK'
+  status: 'SUCCESS'
+  generation:
+    time: 0.0020218999998178333
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.218113+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/3/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "51RwDK"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.006281'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-Y737PoyvKN5wDy658vq3qVS+lxI\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgMyIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'yDTiRS'
+  status: 'SUCCESS'
+  generation:
+    time: 0.0018397000021650456
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.225972+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/5/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "yDTiRS"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.003416'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-W/Jm3VBtf9Dx+o3WFLC/z6TSXz8\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgNSIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'JmBxk6'
+  status: 'SUCCESS'
+  generation:
+    time: 0.004078199999639764
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.236496+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/9/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "JmBxk6"
+
+  response:
+    status:
+      code: '404'
+      message: "Not Found"
+    elapsed: '0.003795'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "139"
+      "etag":
+      - "W/\"8b-y++prRsDjAU2qcIRSRIpWJZ5uOc\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJwZXJmaWxfbm9fZW5jb250cmFkbyIsIm1lbnNhamUiOiJGYWxsbyBlbiB2ZXJpZmljYWNpw7NuIGRlIGV4aXN0ZW5jaWEgZGVsIHBlcmZpbDogQXBwRXJyb3I6IE5vIGV4aXN0ZSBlbCBwZXJmaWwgOSIsImRldGFsbGUiOnt9fQ=='
+    http_version: '1.1'
+- id: 'DYlBQK'
+  status: 'FAILURE'
+  generation:
+    time: 0.0022191000025486574
+    mode: positive
+  components:
+    path:
+      mode: 'positive'
+  phase:
+    name: 'fuzzing'
+    data: {}
+  recorded_at: '2026-11-28T23:28:21.307998+00:00'
+  checks:
+    - name: 'not_a_server_error'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'status_code_conformance'
+      status: 'FAILURE'
+      message: 'Undocumented status code'
+    - name: 'content_type_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_headers_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'response_schema_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'negative_data_rejection'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'positive_data_acceptance'
+      status: 'FAILURE'
+      message: 'Schema-valid request rejected'
+    - name: 'missing_required_header'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'unsupported_method'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'allow_header_conformance'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'use_after_free'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ensure_resource_availability'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'ignored_auth'
+      status: 'SUCCESS'
+      message: ~
+    - name: 'object_level_authorization'
+      status: 'SUCCESS'
+      message: ~
+
+  request:
+    uri: 'http://localhost:3002/perfiles/%3B/puntaje'
+    method: 'GET'
+    headers:
+      "User-Agent":
+      - "schemathesis/4.34.4"
+      "Accept-Encoding":
+      - "gzip, deflate"
+      "Accept":
+      - "*/*"
+      "Connection":
+      - "keep-alive"
+      "x-gateway-secret":
+      - "[Filtered]"
+      "X-Schemathesis-TestCaseId":
+      - "DYlBQK"
+
+  response:
+    status:
+      code: '400'
+      message: "Bad Request"
+    elapsed: '0.002485'
+    headers:
+      "content-type":
+      - "application/json; charset=utf-8"
+      "content-length":
+      - "133"
+      "etag":
+      - "W/\"85-YNHN73EiCxIb0cdmbeEEKDZiwQo\""
+      "date":
+      - "Sat, 28 Nov 2026 23:28:21 GMT"
+      "connection":
+      - "keep-alive"
+      "keep-alive":
+      - "timeout=5"
+
+    body:
+      encoding: 'utf-8'
+      base64_string: 'eyJjb2RpZ28iOiJkYXRvc19pbnZhbGlkb3MiLCJtZW5zYWplIjoiTG9zIGRhdG9zIGVudmlhZG9zIG5vIHNvbiB2w6FsaWRvcyIsImRldGFsbGUiOnsiZXJyb3JlcyI6WyJpZDogbm8gdGllbmUgdW4gZm9ybWF0byB2w6FsaWRvIl19fQ=='
+    http_version: '1.1'

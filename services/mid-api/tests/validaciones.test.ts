@@ -46,6 +46,21 @@ test('parsearCalificacionValidada: cuerpo no objeto → 400', () => {
   esperarError(42, 'datos_invalidos');
 });
 
+test('parsearCalificacionValidada rechaza valores nulos', () => {
+  const entrada = {
+    reservaId: 'res-0001',
+    deId: 'usr-12',
+    paraId: 'usr-05',
+    estrellas: 4,
+  };
+
+  esperarError({ ...entrada, reservaId: null }, 'datos_invalidos');
+  esperarError({ ...entrada, deId: null }, 'datos_invalidos');
+  esperarError({ ...entrada, paraId: null }, 'datos_invalidos');
+  esperarError({ ...entrada, estrellas: null }, 'datos_invalidos');
+  esperarError({ ...entrada, comentario: null }, 'datos_invalidos');
+});
+
 test('parsearCalificacionValidada: faltan ids → 400', () => {
   const err = esperarError({ estrellas: 3 }, 'datos_invalidos');
   assert.ok((err.detalle.errores as unknown as string[]).length >= 1);

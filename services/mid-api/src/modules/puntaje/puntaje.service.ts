@@ -79,7 +79,7 @@ export async function calcularPuntajePerfil(
     throw new AppError(
       503,
       'conexion_reservas',
-      'Fallo en verificación de existencia de reservas: ' + error);
+      'Fallo en verificación de existencia de reservas: ');
   }
   promedio = promedioPonderado(calificaciones, fecha_hoy);
   tasa_cancelacion = tasaCancelacion(viajes_cancelados, viajes_totales);
