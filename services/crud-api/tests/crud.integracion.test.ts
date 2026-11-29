@@ -37,17 +37,22 @@ async function llamar<T = Record<string, unknown>>(
 
 describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para correrlas' }, () => {
   before(async () => {
-    // Importes dinámicos: sin PRUEBAS_BD ni siquiera se carga el pool.
-    const { pool, cerrarPool } = await import('../src/db/pool.js');
-    const { aplicarMigraciones } = await import('../src/db/migrate.js');
+    // Importes dinámicos: sin PRUEBAS_BD ni siquiera se carga la conexión.
+    const { sequelize, cerrarConexion } = await import('../src/db/sequelize.js');
+    const { aplicarMigraciones, revertirUltima } = await import('../src/db/migrate.js');
     const { crearApp } = await import('../src/app.js');
 
-    await pool.query(`
-      DROP TABLE IF EXISTS calificaciones, perfiles, schema_migraciones;
+    // Base limpia: borra lo que haya quedado de corridas anteriores.
+    await sequelize.query(`
+      DROP TABLE IF EXISTS calificaciones, perfiles, schema_migraciones CASCADE;
+      DROP FUNCTION IF EXISTS siguiente_id_perfil(), siguiente_id_calificacion();
       DROP SEQUENCE IF EXISTS perfiles_seq, calificaciones_seq;
     `);
     await aplicarMigraciones(() => {});
     // Correrlas otra vez no debe fallar ni duplicar nada (idempotencia).
+    await aplicarMigraciones(() => {});
+    // El down de la semilla funciona y se puede volver a aplicar.
+    await revertirUltima(() => {});
     await aplicarMigraciones(() => {});
 
     const app = crearApp();
@@ -55,7 +60,7 @@ describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para
       servidor = app.listen(0, () => resolver());
     });
     base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
-    cerrar = cerrarPool;
+    cerrar = cerrarConexion;
   });
 
   after(async () => {
@@ -68,6 +73,49 @@ describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para
       const { status, cuerpo } = await llamar<{ total: number }>('GET', '/perfiles');
       assert.equal(status, 200);
       assert.equal(cuerpo.total, 12);
+    });
+
+    /**
+     * Promedio ponderado con la regla del MID (P-HU3): las calificaciones de
+     * los últimos 30 días pesan el doble. La insignia final también depende
+     * de los viajes completados y cancelaciones que reporte Reservas; aquí se
+     * comprueba que la parte de las calificaciones deja cada perfil objetivo
+     * en su rango.
+     */
+    async function promedioPonderado(perfilId: string): Promise<{ promedio: number; total: number }> {
+      const { cuerpo } = await llamar<{ datos: { estrellas: number; creadoEn: string }[] }>(
+        'GET',
+        `/calificaciones?paraPerfilId=${perfilId}&porPagina=100`,
+      );
+      const hace30Dias = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      let suma = 0;
+      let pesos = 0;
+      for (const c of cuerpo.datos) {
+        const peso = Date.parse(c.creadoEn) >= hace30Dias ? 2 : 1;
+        suma += c.estrellas * peso;
+        pesos += peso;
+      }
+      return { promedio: pesos === 0 ? 0 : suma / pesos, total: cuerpo.datos.length };
+    }
+
+    test('deja un perfil confiable: usr-01 con promedio ponderado >= 4.5', async () => {
+      const { promedio } = await promedioPonderado('usr-01');
+      assert.ok(promedio >= 4.5, `usr-01 tiene ${promedio}`);
+    });
+
+    test('deja un perfil en observación: usr-03 con promedio ponderado < 3.5', async () => {
+      const { promedio } = await promedioPonderado('usr-03');
+      assert.ok(promedio < 3.5, `usr-03 tiene ${promedio}`);
+    });
+
+    test('deja un perfil regular: usr-02 entre 3.5 y 4.5', async () => {
+      const { promedio } = await promedioPonderado('usr-02');
+      assert.ok(promedio >= 3.5 && promedio < 4.5, `usr-02 tiene ${promedio}`);
+    });
+
+    test('deja un perfil nuevo: usr-04 con una sola calificación', async () => {
+      const { total } = await promedioPonderado('usr-04');
+      assert.equal(total, 1);
     });
   });
 
@@ -243,6 +291,69 @@ describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para
       );
       assert.ok(de.cuerpo.datos.length > 0);
       assert.ok(de.cuerpo.datos.every((c) => c.dePerfilId === 'usr-01'));
+    });
+
+    test('estrellas fuera de 1 a 5 → 400 y no se guarda nada', async () => {
+      const antes = await llamar<{ total: number }>('GET', '/calificaciones?dePerfilId=usr-12');
+      for (const estrellas of [0, 6]) {
+        const { status } = await llamar('POST', '/calificaciones', {
+          ...nueva,
+          reservaId: 'res-9004',
+          dePerfilId: 'usr-12',
+          estrellas,
+        });
+        assert.equal(status, 400);
+      }
+      const despues = await llamar<{ total: number }>('GET', '/calificaciones?dePerfilId=usr-12');
+      assert.equal(despues.cuerpo.total, antes.cuerpo.total);
+    });
+
+    test('auto-calificación → 400 auto_calificacion', async () => {
+      const { status, cuerpo } = await llamar<{ codigo: string }>('POST', '/calificaciones', {
+        ...nueva,
+        reservaId: 'res-9005',
+        paraPerfilId: nueva.dePerfilId,
+      });
+      assert.equal(status, 400);
+      assert.equal(cuerpo.codigo, 'auto_calificacion');
+    });
+  });
+
+  describe('la base también protege las reglas (si alguien se salta la validación)', () => {
+    test('el service traduce los errores de la base a 400', async () => {
+      const { crearCalificacion } = await import(
+        '../src/modules/calificaciones/calificaciones.service.js'
+      );
+      const { AppError } = await import('../src/middleware/errores.js');
+      const base = { reservaId: 'res-9006', dePerfilId: 'usr-08', paraPerfilId: 'usr-09' };
+
+      await assert.rejects(crearCalificacion({ ...base, estrellas: 6 }), (err: unknown) => {
+        return err instanceof AppError && err.status === 400 && err.codigo === 'datos_invalidos';
+      });
+      await assert.rejects(
+        crearCalificacion({ ...base, paraPerfilId: 'usr-08', estrellas: 5 }),
+        (err: unknown) => {
+          return err instanceof AppError && err.status === 400 && err.codigo === 'auto_calificacion';
+        },
+      );
+    });
+
+    test('un INSERT directo con estrellas 9 o auto-calificación lo rechaza Postgres', async () => {
+      const { sequelize } = await import('../src/db/sequelize.js');
+      await assert.rejects(
+        sequelize.query(
+          `INSERT INTO calificaciones (reserva_id, de_perfil_id, para_perfil_id, estrellas)
+           VALUES ('res-9007', 'usr-08', 'usr-09', 9)`,
+        ),
+        /calificaciones_estrellas_rango/,
+      );
+      await assert.rejects(
+        sequelize.query(
+          `INSERT INTO calificaciones (reserva_id, de_perfil_id, para_perfil_id, estrellas)
+           VALUES ('res-9007', 'usr-08', 'usr-08', 5)`,
+        ),
+        /calificaciones_no_auto/,
+      );
     });
   });
 });

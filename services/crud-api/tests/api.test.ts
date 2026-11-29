@@ -93,6 +93,28 @@ test('POST /calificaciones con auto-calificación responde 400 auto_calificacion
   assert.equal(cuerpo.codigo, 'auto_calificacion');
 });
 
+test('POST /calificaciones con estrellas fuera de 1 a 5 responde 400 datos_invalidos', async () => {
+  for (const estrellas of [0, 6]) {
+    const respuesta = await fetch(`${base}/calificaciones`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-gateway-secret': SECRETO },
+      body: JSON.stringify({
+        reservaId: 'res-0001',
+        dePerfilId: 'usr-05',
+        paraPerfilId: 'usr-01',
+        estrellas,
+      }),
+    });
+    assert.equal(respuesta.status, 400, `estrellas=${estrellas}`);
+    const cuerpo = (await respuesta.json()) as {
+      codigo: string;
+      detalle: { errores: { campo: string }[] };
+    };
+    assert.equal(cuerpo.codigo, 'datos_invalidos');
+    assert.equal(cuerpo.detalle.errores[0]?.campo, 'estrellas');
+  }
+});
+
 test('GET /perfiles con porPagina fuera de rango responde 400', async () => {
   const respuesta = await fetch(`${base}/perfiles?porPagina=500`, {
     headers: { 'x-gateway-secret': SECRETO },
