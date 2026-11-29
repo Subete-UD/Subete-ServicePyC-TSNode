@@ -361,7 +361,7 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 | --- | --- |
 | Entrada única | Todo pasa por el gateway; nuestros servicios rechazan con `401 cabecera_gateway_invalida` las llamadas sin la cabecera `X-Gateway-Secret` |
 | Tokens | Client Credentials → JWT corto con alcances; ante **401** renovamos y reintentamos **una** vez; **403** no se reintenta |
-| Alcances que usamos | `perfiles:leer` (perfiles, puntajes y calificaciones), `reservas:leer` (historial) y `perfiles:escribir` para `POST /calificaciones` **(a confirmar con el líder del gateway)** |
+| Alcances que usamos | `perfiles:leer` (perfiles, puntajes y calificaciones), `reservas:leer` (historial) y **`calificaciones:escribir`** para `POST /calificaciones`. Este último es nuevo: los 4 alcances del clúster solo cubren las integraciones entre grupos y ninguno permite crear calificaciones (las crea nuestro propio MID a través del gateway) |
 | Errores | Formato común `{ codigo, mensaje, detalle }` en todos los servicios; tabla de traducción en la descripción del OpenAPI del MID |
 | Geografía | No manejamos puntos geográficos; si surge, el orden acordado es `[longitud, latitud]` (GeoJSON) |
 
@@ -370,7 +370,7 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 1. Enrutar además el prefijo **`/calificaciones`** hacia el Grupo B.
 2. Rutas específicas con prioridad sobre el prefijo: `GET /perfiles/{id}/puntaje` y `POST /calificaciones/validadas` → **mid-api**; el resto de `/perfiles` y `/calificaciones` → **crud-api**.
 3. Emitir las credenciales del MID y confirmar el formato exacto de `POST /token`.
-4. Confirmar el alcance `perfiles:escribir` para crear calificaciones desde el MID.
+4. Registrar el alcance nuevo `calificaciones:escribir` y dárselo a la credencial del MID (junto con `perfiles:leer` y `reservas:leer`).
 
 ---
 
