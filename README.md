@@ -210,6 +210,7 @@ Dentro del clúster Súbete, **al menos un grupo debe usar un lenguaje y un fram
 | `typescript` | desarrollo | Compilador/typecheck |
 | `tsx` | desarrollo | Ejecución de TS en desarrollo y pruebas |
 | `@types/express`, `@types/node` | desarrollo | Tipos |
+| `swagger-ui-express`, `yaml`, `@types/swagger-ui-express` | desarrollo | Documentación interactiva del contrato OpenAPI en `mid-api` |
 
 El MID **no necesita un driver de base de datos**: solo consume APIs por HTTP. Las pruebas usan el runner de pruebas nativo de Node (`node:test` + `node:assert`) — sin dependencias extra — con **inyección de dependencias** para mockear Reservas, el CRUD y OpenAI Moderation. El linter de OpenAPI (`@stoplight/spectral-cli`) lo descarga `npx` en el pipeline, sin fijarlo como dependencia.
 
@@ -262,6 +263,7 @@ npm run dev                   # http://localhost:3001
 cd services/mid-api
 npm ci
 npm run dev                   # http://localhost:3002
+# Swagger UI (solo desarrollo): http://localhost:3002/docs
 ```
 
 **Verificar sin gateway** (la cabecera secreta la conoce el gateway; en local la repites tú):

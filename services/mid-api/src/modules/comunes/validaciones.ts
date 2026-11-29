@@ -7,8 +7,11 @@ export interface CalificacionValidadaEntrada {
   estrellas: number;
   comentario?: string;
 }
-
-const RE_ID = /^[A-Za-z0-9_-]{1,60}$/;
+//Se hace diferenciación de Regex de ID de pasajero y de Reserva
+const PA_ID = /^usr-[0-9]{1,21}$/;
+//
+const RE_ID = /^[^\s\x00-\x1f\x7f]{1,100}$/;
+//const RE_ID = /^[A-Za-z0-9_-]{1,60}$/;
 
 /**
  * Valida el cuerpo de POST /calificaciones/validadas:
@@ -45,13 +48,17 @@ export function parsearCalificacionValidada(cuerpo: unknown): CalificacionValida
     errores.push('estrellas: debe ser un entero entre 1 y 5');
   }
 
+  if (comentario !== undefined && typeof comentario !== 'string') {
+    errores.push('comentario: debe ser un texto');
+  }
+
   if (errores.length > 0) {
     throw new AppError(400, 'datos_invalidos', 'Los datos enviados no son válidos', { errores });
   }
 
   // Auto-calificación: código propio del clúster, más preciso que datos_invalidos.
   if (deId === paraId) {
-    throw new AppError(400, 'auto_calificacion', 'No puedes calificarte a ti mismo', {
+    throw new AppError(409, 'auto_calificacion', 'No puedes calificarte a ti mismo', {
       deId,
       paraId,
     });
@@ -75,11 +82,14 @@ export function parsearCalificacionValidada(cuerpo: unknown): CalificacionValida
 }
 
 /** Valida el {id} de la ruta (acepta `unknown` por la tipación de Express). */
+
+
 export function parsearId(valor: unknown): string {
-  if (typeof valor !== 'string' || !RE_ID.test(valor)) {
+  if (typeof valor !== 'string' || !PA_ID.test(valor)) {
     throw new AppError(400, 'datos_invalidos', 'Los datos enviados no son válidos', {
       errores: ['id: no tiene un formato válido'],
     });
   }
+
   return valor;
 }

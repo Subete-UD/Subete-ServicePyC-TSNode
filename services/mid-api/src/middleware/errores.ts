@@ -21,6 +21,15 @@ export class AppError extends Error {
   }
 }
 
+function esErrorJsonMalformado(err: unknown): err is { type: 'entity.parse.failed' } {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'type' in err &&
+    err.type === 'entity.parse.failed'
+  );
+}
+
 /** Responde 404 con el formato común para rutas inexistentes. */
 export function rutaNoEncontrada(req: Request, _res: Response, next: NextFunction): void {
   next(
@@ -35,6 +44,15 @@ export function rutaNoEncontrada(req: Request, _res: Response, next: NextFunctio
 export function manejadorErrores(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (res.headersSent) {
     return;
+  }
+
+  if (esErrorJsonMalformado(err)) {
+    err = new AppError(
+      400,
+      'datos_invalidos',
+      'Los datos enviados no son válidos',
+      { errores: ['El cuerpo debe ser un JSON válido'] },
+    );
   }
 
   if (err instanceof AppError) {
