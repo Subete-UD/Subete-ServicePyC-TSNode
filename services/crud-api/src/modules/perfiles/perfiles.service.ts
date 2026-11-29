@@ -1,6 +1,6 @@
-import { consultar, consultarUno, ejecutar } from '../../db/pool.js';
+import { Perfil as PerfilModelo } from '../../db/models/index.js';
 import { AppError } from '../../middleware/errores.js';
-import { esErrorPg, PG_UNICIDAD } from '../comunes/erroresPg.js';
+import { esErrorPg, PG_UNICIDAD, traducirValidacionModelo } from '../comunes/erroresPg.js';
 import type { FiltroListadoPerfiles, PerfilEntrada, Rol } from './perfiles.schemas.js';
 
 /** Perfil tal como lo expone el API (camelCase, igual que el resto del clúster). */
@@ -20,27 +20,16 @@ export interface ListadoPerfiles {
   porPagina: number;
 }
 
-/** Fila de la tabla `perfiles` (snake_case). */
-interface FilaPerfil {
-  id: string;
-  nombre: string;
-  correo: string;
-  rol: Rol;
-  activo: boolean;
-  creado_en: Date;
-}
-
-const COLUMNAS = 'id, nombre, correo, rol, activo, creado_en';
 const RESTRICCION_CORREO = 'perfiles_correo_unico';
 
-function aVista(fila: FilaPerfil): Perfil {
+function aVista(fila: PerfilModelo): Perfil {
   return {
     id: fila.id,
     nombre: fila.nombre,
     correo: fila.correo,
     rol: fila.rol,
     activo: fila.activo,
-    creadoEn: fila.creado_en,
+    creadoEn: fila.creadoEn,
   };
 }
 
@@ -48,96 +37,78 @@ function noEncontrado(id: string): AppError {
   return new AppError(404, 'perfil_no_encontrado', `No existe el perfil ${id}`, { id });
 }
 
-/** El índice único sobre lower(correo) resuelve la carrera: 23505 → 409. */
-function traducirCorreoRepetido(err: unknown, correo: string): never {
+/**
+ * P-HU1: el índice único sobre lower(correo) resuelve la carrera entre dos
+ * peticiones simultáneas: Postgres responde 23505 y lo traducimos a 409.
+ */
+function traducirErrores(err: unknown, correo: string): never {
   if (esErrorPg(err, PG_UNICIDAD, RESTRICCION_CORREO)) {
     throw new AppError(409, 'correo_ya_registrado', 'Ya existe un perfil con ese correo', {
       correo,
     });
   }
+  traducirValidacionModelo(err);
   throw err;
 }
 
 /**
- * Lista perfiles activos con filtro por rol y paginación.
+ * GET /perfiles — perfiles activos con filtro por rol y paginación.
  * Devuelve `total` para que el cliente calcule las páginas.
  */
 export async function listarPerfiles(filtros: FiltroListadoPerfiles): Promise<ListadoPerfiles> {
-  const rol = filtros.rol ?? null;
-  const desplazamiento = (filtros.pagina - 1) * filtros.porPagina;
-
-  const [filas, conteo] = await Promise.all([
-    consultar<FilaPerfil>(
-      `SELECT ${COLUMNAS} FROM perfiles
-        WHERE activo AND ($1::text IS NULL OR rol = $1)
-        ORDER BY id
-        LIMIT $2 OFFSET $3`,
-      [rol, filtros.porPagina, desplazamiento],
-    ),
-    consultarUno<{ total: string }>(
-      `SELECT count(*) AS total FROM perfiles WHERE activo AND ($1::text IS NULL OR rol = $1)`,
-      [rol],
-    ),
-  ]);
+  const { rows, count } = await PerfilModelo.findAndCountAll({
+    where: { activo: true, ...(filtros.rol !== undefined && { rol: filtros.rol }) },
+    order: [['id', 'ASC']],
+    limit: filtros.porPagina,
+    offset: (filtros.pagina - 1) * filtros.porPagina,
+  });
 
   return {
-    datos: filas.map(aVista),
-    total: Number(conteo?.total ?? 0),
+    datos: rows.map(aVista),
+    total: count,
     pagina: filtros.pagina,
     porPagina: filtros.porPagina,
   };
 }
 
-/** P-HU1: crea un perfil con id autogenerado (`usr-13`, `usr-14`, …). */
+/** POST /perfiles — crea un perfil con id generado (`usr-13`, `usr-14`, …). */
 export async function crearPerfil(entrada: PerfilEntrada): Promise<Perfil> {
   try {
-    const fila = await consultarUno<FilaPerfil>(
-      `INSERT INTO perfiles (id, nombre, correo, rol)
-       VALUES ((SELECT 'usr-' || lpad(n::text, greatest(2, length(n::text)), '0')
-                  FROM nextval('perfiles_seq') AS n), $1, $2, $3)
-       RETURNING ${COLUMNAS}`,
-      [entrada.nombre, entrada.correo, entrada.rol],
-    );
-    return aVista(fila as FilaPerfil);
+    const perfil = await PerfilModelo.create(entrada);
+    return aVista(perfil);
   } catch (err) {
-    return traducirCorreoRepetido(err, entrada.correo);
+    return traducirErrores(err, entrada.correo);
   }
 }
 
 /**
- * Detalle de un perfil; si no existe → 404 `perfil_no_encontrado`.
+ * GET /perfiles/{id} — detalle; si no existe → 404 `perfil_no_encontrado`.
  * Los perfiles desactivados se devuelven con `activo: false` (el MID lo usa).
  */
 export async function obtenerPerfil(id: string): Promise<Perfil> {
-  const fila = await consultarUno<FilaPerfil>(`SELECT ${COLUMNAS} FROM perfiles WHERE id = $1`, [
-    id,
-  ]);
-  if (!fila) throw noEncontrado(id);
-  return aVista(fila);
+  const perfil = await PerfilModelo.findByPk(id);
+  if (!perfil) throw noEncontrado(id);
+  return aVista(perfil);
 }
 
-/** Actualiza nombre, correo y rol → 200 / 404 / 409 (correo repetido). */
+/** PUT /perfiles/{id} — actualiza nombre, correo y rol → 200 / 404 / 409. */
 export async function actualizarPerfil(id: string, entrada: PerfilEntrada): Promise<Perfil> {
-  let fila: FilaPerfil | null;
   try {
-    fila = await consultarUno<FilaPerfil>(
-      `UPDATE perfiles SET nombre = $2, correo = $3, rol = $4
-        WHERE id = $1
-        RETURNING ${COLUMNAS}`,
-      [id, entrada.nombre, entrada.correo, entrada.rol],
-    );
+    const [, filas] = await PerfilModelo.update(entrada, { where: { id }, returning: true });
+    const perfil = filas[0];
+    if (!perfil) throw noEncontrado(id);
+    return aVista(perfil);
   } catch (err) {
-    return traducirCorreoRepetido(err, entrada.correo);
+    if (err instanceof AppError) throw err;
+    return traducirErrores(err, entrada.correo);
   }
-  if (!fila) throw noEncontrado(id);
-  return aVista(fila);
 }
 
 /**
- * DELETE = desactivación lógica (`activo = false`). No borra el registro
- * porque sus calificaciones siguen siendo históricas → 204 / 404.
+ * DELETE /perfiles/{id} — desactivación lógica (`activo = false`). No borra
+ * el registro porque sus calificaciones siguen siendo históricas → 204 / 404.
  */
 export async function desactivarPerfil(id: string): Promise<void> {
-  const afectadas = await ejecutar(`UPDATE perfiles SET activo = false WHERE id = $1`, [id]);
+  const [afectadas] = await PerfilModelo.update({ activo: false }, { where: { id } });
   if (afectadas === 0) throw noEncontrado(id);
 }

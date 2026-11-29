@@ -6,10 +6,9 @@ RUN npm ci
 
 COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
-RUN npm run build \
-    # las migraciones .sql viajan junto al código compilado (no las copia tsc)
-    && mkdir -p dist/db/migrations \
-    && cp src/db/migrations/*.sql dist/db/migrations/
+# Las migraciones son TypeScript (Sequelize): tsc las compila a dist/db/migraciones.
+# En el contenedor se aplican con: npm run db:migrar:prod
+RUN npm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app

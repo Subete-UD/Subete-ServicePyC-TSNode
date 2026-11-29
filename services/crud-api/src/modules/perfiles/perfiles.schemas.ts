@@ -7,9 +7,10 @@ import {
   type ErrorCampo,
 } from '../comunes/validaciones.js';
 
-/** Roles válidos de un perfil (los define el clúster Súbete). */
-export const ROLES = ['pasajero', 'conductor', 'ambos'] as const;
-export type Rol = (typeof ROLES)[number];
+import { ROLES, type Rol } from '../../db/models/perfil.model.js';
+
+/** Roles válidos de un perfil (los define el clúster Súbete; viven en el modelo). */
+export { ROLES, type Rol };
 
 export interface PerfilEntrada {
   nombre: string;
