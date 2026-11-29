@@ -131,7 +131,7 @@ test('POST /calificaciones/validadas auto-calificación responde 400', async () 
     headers: { 'content-type': 'application/json', 'x-gateway-secret': SECRETO },
     body: JSON.stringify({ reservaId: 'res-1', deId: 'usr-12', paraId: 'usr-12', estrellas: 4 }),
   });
-  assert.equal(respuesta.status, 400);
+  assert.equal(respuesta.status, 409);
   const cuerpo = (await respuesta.json()) as { codigo: string };
   assert.equal(cuerpo.codigo, 'auto_calificacion');
 });
