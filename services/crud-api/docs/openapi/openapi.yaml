@@ -118,8 +118,8 @@ paths:
       operationId: obtenerPerfil
       summary: Detalle de un perfil
       description: |
-        Devuelve también los perfiles desactivados (con `activo: false`),
-        porque sus calificaciones siguen siendo históricas.
+        Un perfil desactivado se trata como inexistente: responde
+        `404 perfil_no_encontrado`, igual que en `PUT` y `DELETE`.
       tags: [Perfiles]
       security:
         - clientCredentials: ['perfiles:leer']
@@ -138,7 +138,9 @@ paths:
     put:
       operationId: actualizarPerfil
       summary: Actualiza nombre, correo y rol
-      description: Reemplaza los campos editables. `409 correo_ya_registrado` si el correo es de otro perfil.
+      description: |
+        Reemplaza los campos editables. `409 correo_ya_registrado` si el correo
+        es de otro perfil; `404` si el perfil no existe o está desactivado.
       tags: [Perfiles]
       security:
         - clientCredentials: ['perfiles:escribir']
@@ -167,7 +169,10 @@ paths:
     delete:
       operationId: desactivarPerfil
       summary: Desactiva un perfil (borrado lógico)
-      description: Marca `activo = false`; el registro se conserva por sus calificaciones.
+      description: |
+        Marca `activo = false`; el registro se conserva por sus calificaciones.
+        Desde ese momento `GET`, `PUT` y `DELETE` sobre ese id responden `404`
+        (desactivarlo dos veces también da `404`).
       tags: [Perfiles]
       security:
         - clientCredentials: ['perfiles:escribir']

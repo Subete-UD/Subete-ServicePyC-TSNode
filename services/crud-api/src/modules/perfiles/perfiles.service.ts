@@ -82,11 +82,16 @@ export async function crearPerfil(entrada: PerfilEntrada): Promise<Perfil> {
 }
 
 /**
- * GET /perfiles/{id} — detalle; si no existe → 404 `perfil_no_encontrado`.
- * Los perfiles desactivados se devuelven con `activo: false` (el MID lo usa).
+ * Un perfil desactivado se trata como si no existiera en GET, PUT y DELETE
+ * por id (acuerdo del grupo): responde 404 y así el MID no calcula puntajes
+ * ni acepta calificaciones de perfiles dados de baja. El registro sigue en la
+ * base porque sus calificaciones son históricas.
  */
+const SOLO_ACTIVOS = { activo: true } as const;
+
+/** GET /perfiles/{id} — detalle; inexistente o desactivado → 404 `perfil_no_encontrado`. */
 export async function obtenerPerfil(id: string): Promise<Perfil> {
-  const perfil = await PerfilModelo.findByPk(id);
+  const perfil = await PerfilModelo.findOne({ where: { id, ...SOLO_ACTIVOS } });
   if (!perfil) throw noEncontrado(id);
   return aVista(perfil);
 }
@@ -94,7 +99,10 @@ export async function obtenerPerfil(id: string): Promise<Perfil> {
 /** PUT /perfiles/{id} — actualiza nombre, correo y rol → 200 / 404 / 409. */
 export async function actualizarPerfil(id: string, entrada: PerfilEntrada): Promise<Perfil> {
   try {
-    const [, filas] = await PerfilModelo.update(entrada, { where: { id }, returning: true });
+    const [, filas] = await PerfilModelo.update(entrada, {
+      where: { id, ...SOLO_ACTIVOS },
+      returning: true,
+    });
     const perfil = filas[0];
     if (!perfil) throw noEncontrado(id);
     return aVista(perfil);
@@ -106,9 +114,13 @@ export async function actualizarPerfil(id: string, entrada: PerfilEntrada): Prom
 
 /**
  * DELETE /perfiles/{id} — desactivación lógica (`activo = false`). No borra
- * el registro porque sus calificaciones siguen siendo históricas → 204 / 404.
+ * el registro porque sus calificaciones siguen siendo históricas → 204 / 404
+ * (también 404 si ya estaba desactivado).
  */
 export async function desactivarPerfil(id: string): Promise<void> {
-  const [afectadas] = await PerfilModelo.update({ activo: false }, { where: { id } });
+  const [afectadas] = await PerfilModelo.update(
+    { activo: false },
+    { where: { id, ...SOLO_ACTIVOS } },
+  );
   if (afectadas === 0) throw noEncontrado(id);
 }

@@ -194,7 +194,7 @@ describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para
       assert.equal(pagina2.cuerpo.datos.length, 1);
     });
 
-    test('DELETE desactiva (204): sale del listado pero el detalle muestra activo=false', async () => {
+    test('DELETE desactiva (204): sale del listado y GET/PUT/DELETE por id dan 404', async () => {
       assert.equal((await llamar('DELETE', `/perfiles/${creadoId}`)).status, 204);
 
       const listado = await llamar<{ datos: { id: string }[]; total: number }>(
@@ -204,11 +204,27 @@ describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para
       assert.ok(!listado.cuerpo.datos.some((p) => p.id === creadoId));
       assert.equal(listado.cuerpo.total, 12);
 
-      const detalle = await llamar<{ activo: boolean }>('GET', `/perfiles/${creadoId}`);
-      assert.equal(detalle.status, 200);
-      assert.equal(detalle.cuerpo.activo, false);
+      const detalle = await llamar<{ codigo: string }>('GET', `/perfiles/${creadoId}`);
+      assert.equal(detalle.status, 404);
+      assert.equal(detalle.cuerpo.codigo, 'perfil_no_encontrado');
 
+      const editar = await llamar('PUT', `/perfiles/${creadoId}`, {
+        nombre: 'Ya No Existe',
+        correo: 'prueba.integracion@ejemplo.edu.co',
+        rol: 'pasajero',
+      });
+      assert.equal(editar.status, 404);
+
+      // Desactivar dos veces: la segunda ya no lo encuentra.
+      assert.equal((await llamar('DELETE', `/perfiles/${creadoId}`)).status, 404);
       assert.equal((await llamar('DELETE', '/perfiles/usr-999')).status, 404);
+    });
+
+    test('el registro desactivado sigue en la base (sus calificaciones son históricas)', async () => {
+      const { Perfil } = await import('../src/db/models/index.js');
+      const fila = await Perfil.findByPk(creadoId);
+      assert.ok(fila);
+      assert.equal(fila.activo, false);
     });
   });
 
