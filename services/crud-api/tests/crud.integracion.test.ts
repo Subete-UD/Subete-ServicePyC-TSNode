@@ -324,6 +324,33 @@ describe('CRUD contra PostgreSQL', { skip: !activas && 'define PRUEBAS_BD=1 para
       assert.equal(despues.cuerpo.total, antes.cuerpo.total);
     });
 
+    test('perfil desactivado (emisor o destinatario) → 400 perfil_inexistente', async () => {
+      const creado = await llamar<{ id: string }>('POST', '/perfiles', {
+        nombre: 'Perfil De Baja',
+        correo: 'perfil.de.baja@ejemplo.edu.co',
+        rol: 'ambos',
+      });
+      assert.equal(creado.status, 201);
+      assert.equal((await llamar('DELETE', `/perfiles/${creado.cuerpo.id}`)).status, 204);
+
+      const comoDestinatario = await llamar<{ codigo: string; detalle: { campo: string } }>(
+        'POST',
+        '/calificaciones',
+        { ...nueva, reservaId: 'res-9008', dePerfilId: 'usr-12', paraPerfilId: creado.cuerpo.id },
+      );
+      assert.equal(comoDestinatario.status, 400);
+      assert.equal(comoDestinatario.cuerpo.codigo, 'perfil_inexistente');
+      assert.equal(comoDestinatario.cuerpo.detalle.campo, 'paraPerfilId');
+
+      const comoEmisor = await llamar<{ codigo: string; detalle: { campo: string } }>(
+        'POST',
+        '/calificaciones',
+        { ...nueva, reservaId: 'res-9008', dePerfilId: creado.cuerpo.id, paraPerfilId: 'usr-12' },
+      );
+      assert.equal(comoEmisor.status, 400);
+      assert.equal(comoEmisor.cuerpo.detalle.campo, 'dePerfilId');
+    });
+
     test('auto-calificación → 400 auto_calificacion', async () => {
       const { status, cuerpo } = await llamar<{ codigo: string }>('POST', '/calificaciones', {
         ...nueva,
