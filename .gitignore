@@ -1,3 +1,6 @@
+# Configuración local de VS Code
+.vscode/
+
 # Variables de entorno
 .env
 
@@ -6,3 +9,6 @@ node_modules/
 
 # Archivos compilados
 dist/
+
+# Archivos temporales de Schemathesis
+services/mid-api/.schemathesis/
