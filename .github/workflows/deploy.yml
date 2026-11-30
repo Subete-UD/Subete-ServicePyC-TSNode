@@ -56,9 +56,11 @@ jobs:
           docker push "${ACR_LOGIN_SERVER}/subete-${{ matrix.servicio }}:${GITHUB_SHA}"
 
       - name: Despliegue de la revisión nueva
-        # Azure Container Apps: apunta la revisión a la imagen recién publicada.
+        # 'az containerapp update --image' crea una revisión nueva y está disponible
+        # en todas las versiones de la CLI (a diferencia de 'revision set-image',
+        # que no existe en la CLI preinstalada en los runners de GitHub).
         run: |
-          az containerapp revision set-image \
+          az containerapp update \
             --name "${NOMBRE_APP}" \
             --resource-group "${AZURE_RESOURCE_GROUP}" \
             --image "${ACR_LOGIN_SERVER}/subete-${{ matrix.servicio }}:${GITHUB_SHA}"
