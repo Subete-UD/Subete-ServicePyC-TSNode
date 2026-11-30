@@ -9,8 +9,6 @@ Este repositorio contiene **dos servicios independientes**:
 | `services/crud-api` | API CRUD | Perfiles y calificaciones, con su PostgreSQL propio |
 | `services/mid-api` | API MID | Puntaje de confianza e insignias; calificaciones validadas contra Reservas |
 
-> **Estado:** esqueleto de proyecto. La estructura, el middleware (cabecera del gateway, formato de error común), `app.ts`/`server.ts`, las migraciones y los contratos OpenAPI están listos; las funciones de negocio están marcadas con `// TODO` y responden `501 no_implementado` para que cada integrante implemente su parte.
-
 ---
 
 ## Índice
@@ -24,9 +22,10 @@ Este repositorio contiene **dos servicios independientes**:
 7. [Cómo ejecutar localmente](#7-cómo-ejecutar-localmente)
 8. [Cómo correr las pruebas](#8-cómo-correr-las-pruebas)
 9. [Flujo del pipeline (GitHub Actions)](#9-flujo-del-pipeline-github-actions)
-10. [Integración con el clúster Súbete](#10-integración-con-el-clúster-súbete)
-11. [Ficha del API de tercero](#11-ficha-del-api-de-tercero)
-12. [Integrantes](#12Integrantes)
+10. [Despliegue en Azure: ACR y Container Apps](#10-despliegue-en-azure-acr-y-container-apps)
+11. [Integración con el clúster Súbete](#11-integración-con-el-clúster-súbete)
+12. [Ficha del API de tercero](#12-ficha-del-api-de-tercero)
+13. [Integrantes](#13-integrantes)
 
 ---
 
@@ -35,7 +34,7 @@ Este repositorio contiene **dos servicios independientes**:
 Construimos **dos microservicios separados** (`crud-api` y `mid-api`) en lugar de un monolito o un solo despliegue acoplado, porque:
 
 - **Aíslan responsabilidades:** el CRUD es dueño de los datos (perfiles y calificaciones en PostgreSQL); el MID no es dueño de datos básicos: aplica reglas de negocio combinando llamadas a otros servicios.
-- **Aíslan dependencias:** el CRUD solo necesita `express` y `pg`; el MID necesita clientes HTTP resilientes, tokens y un cliente del API de tercero. Una vulnerabilidad o actualización en uno no afecta al otro.
+- **Aíslan dependencias:** el CRUD solo necesita `express` y `sequelize` (con el driver `pg`); el MID necesita clientes HTTP resilientes, tokens y el cliente de OpenAI Moderation. Una vulnerabilidad o actualización en uno no afecta al otro.
 - **Aíslan ciclos de despliegue y escalado:** cada servicio tiene su propia imagen Docker, su propia URL estable y su propio ciclo de publicación. Si solo cambian las reglas de reputación, se redespliega únicamente el MID.
 - **Permite fallos controlados:** si el MID se cae, el CRUD sigue sirviendo perfiles (y viceversa); el MID degrada según su plan de degradación.
 
@@ -48,7 +47,7 @@ Nos integramos con el resto del clúster Súbete mediante **contratos OpenAPI** 
 ```mermaid
 flowchart TB
     CLI["Cliente / demostración"]
-    EXT["API de tercero<br/>(análisis de comentarios)"]
+    EXT["OpenAI Moderation<br/>(análisis de comentarios)"]
 
     subgraph CLUSTER["Clúster Súbete"]
         GW{{"API Gateway<br/>tokens JWT + alcances<br/>cabecera secreta X-Gateway-Secret"}}
@@ -99,9 +98,9 @@ Subete-ServicePyC-TSNode/
 │   │   │   ├── config/             # env.ts: carga y valida variables de entorno (falla al arrancar si faltan)
 │   │   │   ├── middleware/         # Cabecera del gateway (401) y manejador del error común
 │   │   │   ├── modules/
-│   │   │   │   ├── perfiles/       # schemas (validación) → service (SQL) → controller → routes
+│   │   │   │   ├── perfiles/       # schemas (validación) → service (modelo Sequelize) → controller → routes
 │   │   │   │   └── calificaciones/ # ídem, con reglas 400/409 de calificación
-│   │   │   ├── db/                 # pool de PostgreSQL, migrador y migraciones (.sql con esquema y semilla)
+│   │   │   ├── db/                 # conexión Sequelize, modelos (Perfil, Calificacion), migraciones y semilla (Umzug)
 │   │   │   ├── app.ts              # arma Express: /health → cabecera → rutas → 404 → errores
 │   │   │   └── server.ts           # arranca, verifica la BD y apaga ordenadamente
 │   │   ├── tests/                  # pruebas unitarias y de API (sin necesidad de base de datos)
@@ -112,17 +111,17 @@ Subete-ServicePyC-TSNode/
 │   └── mid-api/                    # Servicio MID: puntaje de confianza y calificaciones validadas
 │       ├── docs/openapi/           # Contrato OpenAPI de la API MID (incluye plan de degradación)
 │       ├── src/
-│       │   ├── config/             # env.ts: gateway, URLs de vecinos, alcances, HTTP y tercero
+│       │   ├── config/             # env.ts: gateway, URLs de vecinos, alcances, HTTP y OpenAI Moderation
 │       │   ├── middleware/         # Igual que el CRUD (cada servicio es autónomo)
 │       │   ├── clients/            # http.ts (timeout/reintentos), tokens.ts (401 → renueva y reintenta),
-│       │   │                       # reservas.client.ts, crud.client.ts, tercero.client.ts (caché + degradación)
+│       │   │                       # reservas.client.ts, crud.client.ts, openai.moderation.client.ts (caché + degradación)
 │       │   ├── modules/
 │       │   │   ├── comunes/        # validaciones compartidas de cuerpos y parámetros
 │       │   │   ├── puntaje/        # reputacion.ts (reglas puras) + servicio, controller y rutas
 │       │   │   └── calificaciones-validadas/  # reglas de P-HU4
 │       │   ├── app.ts
 │       │   └── server.ts
-│       ├── tests/                  # reglas del MID, mocks de Reservas/CRUD/tercero, token 401
+│       ├── tests/                  # reglas del MID, mocks de Reservas/CRUD/OpenAI Moderation, token 401
 │       ├── Dockerfile
 │       └── package.json
 ├── .env.example                    # Plantilla de variables de entorno (sin secretos reales)
@@ -153,7 +152,8 @@ Reglas clave (historias P-HU1 y P-HU2):
 
 - Tablas: `perfiles` (`id`, `nombre`, `correo` **único**, `rol` ∈ `pasajero|conductor|ambos`, `activo`, `creado_en`) y `calificaciones` (`id`, `reserva_id`, `de_perfil_id`, `para_perfil_id`, `estrellas` 1–5, `comentario`, `creado_en`; **única por `reserva_id` + `de_perfil_id`**).
 - Estrellas fuera de 1–5 → `400`; **auto-calificación → `400 auto_calificacion`**; correo repetido → `409`; dos calificaciones de la misma reserva por el mismo autor → `409`.
-- Migraciones y semilla (pendiente de implementar): **12 perfiles** (`usr-01` … `usr-12`, los mismos IDs que usan los demás grupos) y 30 calificaciones coherentes con el clúster que dejan al menos un usuario **`confiable`** (usr-01), uno **`nuevo`** (usr-02) y uno **`en_observacion`** (usr-03). Los archivos `001_crear_esquema.sql` y `002_datos_semilla.sql` están en esqueleto (solo con la especificación en comentarios).
+- Persistencia con **Sequelize**: modelos `Perfil` y `Calificacion` en `src/db/models/` (un perfil hace y recibe muchas calificaciones). Las restricciones (correo único sin distinguir mayúsculas, CHECK de rol y estrellas, no auto-calificación, unicidad por reserva y autor) viven en la base, así que dos peticiones simultáneas nunca rompen las reglas.
+- Migraciones de Sequelize en `src/db/migraciones/` (ejecutadas con Umzug, registradas en `schema_migraciones`, cada una con `up` y `down`): `0001` perfiles, `0002` calificaciones y `0003` semilla **provisional** de **12 perfiles** (`usr-01` … `usr-12`) y 20 calificaciones con fechas relativas a la siembra. Los `reserva_id` y los conductores están pendientes de acordar con Reservas y Rutas.
 
 ### 3.2 `mid-api` — Puntaje de confianza y calificaciones validadas
 
@@ -172,7 +172,7 @@ Reglas clave (historias P-HU1 y P-HU2):
 5. Insignia: **`nuevo`** (< 5 viajes completados, manda sobre el puntaje) → **`confiable`** (puntaje ≥ 4.5 y tasa < 10%) → **`en_observacion`** (puntaje < 3.5 o tasa > 30%) → **`regular`** (el resto).
 6. **Si Reservas no responde → `503`** (no se calcula un puntaje incompleto).
 
-**Reglas de `POST /calificaciones/validadas` (P-HU4):** recibe `{ reservaId, deId, paraId, estrellas, comentario }` y, en orden: reserva inexistente → `404`; estado distinto de `completada` → `409 reserva_no_completada`; perfiles que no participaron → `403 no_participante`; si todo está bien, analiza el comentario con el API de tercero y **crea la calificación en el crud-api** → `201`.
+**Reglas de `POST /calificaciones/validadas` (P-HU4):** recibe `{ reservaId, deId, paraId, estrellas, comentario }` y, en orden: reserva inexistente → `404`; estado distinto de `completada` → `409 reserva_no_completada`; perfiles que no participaron → `403 no_participante`; si hay comentario, se modera con OpenAI Moderation API (inapropiado → `400 comentario_no_permitido`; si OpenAI falla, plan de degradación); si todo está bien, crea la calificación en el crud-api → `201`.
 
 **Consumo resiliente:** token Client Credentials cacheado con renovación proactiva; ante **401 renueva y reintenta una sola vez**; **403** no se reintenta (error de permisos); **404/409/400** se propagan como negocio; **503, timeouts y red caída** se reintentan con límite y se traducen al error común.
 
@@ -195,7 +195,9 @@ Dentro del clúster Súbete, **al menos un grupo debe usar un lenguaje y un fram
 | Paquete | Tipo | Qué hace |
 | --- | --- | --- |
 | `express` | dependencia | Framework web: rutas, middlewares y manejo de errores |
-| `pg` | dependencia | Cliente de PostgreSQL: pool de conexiones y queries parametrizadas |
+| `sequelize` | dependencia | ORM: modelos `Perfil` y `Calificacion`, consultas parametrizadas y migraciones con `QueryInterface` |
+| `umzug` | dependencia | Ejecuta las migraciones de Sequelize en orden y registra cuáles ya se aplicaron |
+| `pg` | dependencia | Driver de PostgreSQL que usa Sequelize por debajo |
 | `dotenv` | dependencia | Carga las variables de entorno desde `.env` (sin subirlas a git) |
 | `typescript` | desarrollo | Compilador/typecheck (`tsc`) |
 | `tsx` | desarrollo | Ejecuta y observa TypeScript en desarrollo y en las pruebas |
@@ -212,8 +214,9 @@ Dentro del clúster Súbete, **al menos un grupo debe usar un lenguaje y un fram
 | `typescript` | desarrollo | Compilador/typecheck |
 | `tsx` | desarrollo | Ejecución de TS en desarrollo y pruebas |
 | `@types/express`, `@types/node` | desarrollo | Tipos |
+| `swagger-ui-express`, `yaml`, `@types/swagger-ui-express` | desarrollo | Documentación interactiva del contrato OpenAPI en `mid-api` |
 
-El MID **no necesita un driver de base de datos**: solo consume APIs por HTTP. Las pruebas usan el runner de pruebas nativo de Node (`node:test` + `node:assert`) — sin dependencias extra — con **inyección de dependencias** para mockear Reservas, el CRUD y el API de tercero. El linter de OpenAPI (`@stoplight/spectral-cli`) lo descarga `npx` en el pipeline, sin fijarlo como dependencia.
+El MID **no necesita un driver de base de datos**: solo consume APIs por HTTP. Las pruebas usan el runner de pruebas nativo de Node (`node:test` + `node:assert`) — sin dependencias extra — con **inyección de dependencias** para mockear Reservas, el CRUD y OpenAI Moderation. El linter de OpenAPI (`@stoplight/spectral-cli`) lo descarga `npx` en el pipeline, sin fijarlo como dependencia.
 
 ---
 
@@ -232,9 +235,14 @@ Toda la configuración sale de variables de entorno: **no hay URLs ni secretos h
 | `SCOPE_LEER`, `SCOPE_ESCRIBIR`, `SCOPE_RESERVAS` | mid-api | Alcances que el gateway valida en nuestro token |
 | `HTTP_TIMEOUT_MS`, `HTTP_REINTENTOS`, `HTTP_ESPERA_BASE_MS` | mid-api | Tiempo máximo, reintentos limitados y backoff de los consumos |
 | `TOKEN_MARGEN_VENCIMIENTO_S` | mid-api | Margen para renovar el token antes de vencer |
-| `TERCERO_URL`, `TERCERO_API_KEY` | mid-api | URL y credencial del API de tercero |
-| `TERCERO_TIMEOUT_MS`, `TERCERO_REINTENTOS`, `TERCERO_CACHE_TTL_S` | mid-api | Timeout, reintentos y caché del tercero |
-| `TERCERO_PLAN_DEGRADACION` | mid-api | `valor_por_defecto` o `503` (plan declarado en el OpenAPI) |
+| `OPENAI_API_KEY` | mid-api | Credencial (Bearer token) de OpenAI para la Moderation API (en GitHub Secrets/producción) |
+| `OPENAI_MODERATION_URL` | mid-api | Endpoint de moderación (ej. `https://api.openai.com/v1/moderations`) |
+| `OPENAI_MODERATION_MODEL` | mid-api | Modelo de moderación (ej. `omni-moderation-latest`) |
+| `OPENAI_MODERATION_TIMEOUT_MS` | mid-api | Tiempo máximo de espera por petición |
+| `OPENAI_MODERATION_MAX_RETRIES` | mid-api | Reintentos limitados ante 5xx/red/timeout |
+| `OPENAI_MODERATION_CACHE_TTL_MS` | mid-api | TTL de caché para no reconsultar textos ya evaluados |
+| `OPENAI_MODERATION_PLAN_DEGRADACION` | mid-api | `permitir` (continúa marcado como degradado) o `503` |
+| `OPENAI_MODERATION_FAIL_THRESHOLD` | mid-api | Umbral opcional de rechazo por puntaje (0 = desactivado) |
 
 En producción los valores se definen como **secretos y variables seguros** de la plataforma (GitHub Secrets y configuración del servicio en Azure), nunca en el repositorio.
 
@@ -252,13 +260,15 @@ cp .env.example .env          # Windows: copy .env.example .env
 # 2. crud-api
 cd services/crud-api
 npm ci
-npm run db:migrar             # aplica las migraciones (esquema y semilla: pendientes de implementar)
+npm run db:migrar             # aplica las migraciones pendientes (tablas y semilla)
+#   npm run db:revertir       # revierte la última migración
 npm run dev                   # http://localhost:3001
 
 # 3. mid-api (otra terminal)
 cd services/mid-api
 npm ci
 npm run dev                   # http://localhost:3002
+# Swagger UI (solo desarrollo): http://localhost:3002/docs
 ```
 
 **Verificar sin gateway** (la cabecera secreta la conoce el gateway; en local la repites tú):
@@ -288,20 +298,25 @@ docker run --env-file .env -p 3002:3002 subete-mid-api
 
 ```bash
 cd services/crud-api && npm test     # 5 pruebas (esqueleto)
-cd services/mid-api  && npm test     # 4 pruebas (esqueleto)
+cd services/mid-api  && npm test     # 58 pruebas
 ```
 
-Ambos pipelines las corren con `npm test` (runner nativo `node:test`, sin salir a internet).
+Ambos pipelines las corren con `npm test` (runner nativo `node:test`, sin salir a internet). El MID usa el runner nativo en lugar de Vitest/Jest para mantener el pipeline homogéneo (`npm test` en CI) y evitar dependencias extra.
 
 **`crud-api`** — pruebas de la infraestructura del esqueleto:
 
 - `api.test.ts`: `/health` sin cabecera, **401 sin cabecera secreta** (con formato común), ruta desconocida → 404 y **501 `no_implementado`** en los endpoints pendientes.
 
-**`mid-api`** — pruebas de la infraestructura del esqueleto:
+**`mid-api`** — `POST /calificaciones/validadas` implementado + infraestructura:
 
-- `api.test.ts`: `/health`, **401 sin cabecera secreta**, ruta desconocida → 404 y **501 `no_implementado`** en los endpoints pendientes.
-
-Al implementar cada parte se añaden sus pruebas con **mocks inyectados** (inyección de dependencias en `DependenciasPuntaje` / `DependenciasValidacion` y `fetchFn` en los clientes HTTP): nunca se toca la red ni la base de datos de otro servicio.
+- `validaciones.test.ts`: validación de entrada (ids, estrellas 1–5, auto-calificación → 400 `auto_calificacion`, comentario ≤ 500).
+- `calificacionesValidadas.service.test.ts`: 201 pasajero→conductor y conductor→pasajero, 404, 409 `reserva_no_completada` (pendiente/confirmada/cancelada), 403 `no_participante`, propagación de 409 del CRUD y 503 de Reservas, 400 `comentario_no_permitido` si está marcado, degradación (plan `permitir`) continúa y crea, moderación 503 se propaga, sin comentario no llama a moderación.
+- `openai.moderation.client.test.ts`: comentario aprobado, rechazado (`flagged`), acierto de caché (incluyendo texto normalizado), umbral de puntaje, red caída con plan `permitir` (degradado, sin cachear) y plan `503`, sin API key, formato inesperado, reintentos ante 5xx y no filtrado de la API key.
+- `tokens.test.ts`: token cacheado, renovación con `forzar`, fallo → 503 `token_no_disponible`, y **401 → renueva y reintenta una sola vez**.
+- `http.test.ts`: éxito, reintento ante 503, sin reintento ante 4xx, timeout → `tiempo_excedido`, red caída → `red_no_disponible`.
+- `reservas.client.test.ts`: normalización snake/camel incluyendo `conductor_id`, 404 → `reserva_no_encontrada`, red caída → `reservas_no_disponible`, 401 → renueva y reintenta.
+- `crud.client.test.ts`: creación 201 mapeada, propagación de 409/400, red caída → `crud_no_disponible`.
+- `api.test.ts`: `/health`, 401, 404, 400 sin red, 400 auto-calificación, `comentario_no_permitido` (mock OpenAI flagged) y 503 `reservas_no_disponible` cuando Reservas no responde.
 
 ---
 
@@ -332,17 +347,94 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 
 | Nombre | Tipo | Para qué |
 | --- | --- | --- |
-| `AZURE_CREDENTIALS` | secreto | Login de `azure/login` con un service principal |
+| `AZURE_CLIENT_ID` | variable | Client ID de la identidad administrada que usa el pipeline (login OIDC) |
+| `AZURE_TENANT_ID` | variable | Tenant de Azure AD donde vive esa identidad |
+| `AZURE_SUBSCRIPTION_ID` | variable | Suscripción donde están los recursos |
 | `ACR_LOGIN_SERVER` | variable | Dirección del registro de imágenes |
 | `AZURE_RESOURCE_GROUP` | variable | Grupo de recursos de Azure |
 | `ACA_CRUD_API` / `ACA_MID_API` | variable | Nombre de cada servicio desplegado |
 | `CRUD_API_URL` / `MID_API_URL` | variable | URL estable de cada servicio para la prueba de humo |
 
-_(La plataforma exacta se documenta aquí cuando el grupo la cierre: Azure Container Apps es la propuesta por defecto; se justifica en la sección de despliegue del repositorio del clúster.)_
+> **No hay secretos de credenciales.** El login usa **OIDC (Workload Identity Federation)**: el workflow pide un token de corta duración a Azure AD con `id-token: write`. No existe ningún `AZURE_CREDENTIALS` ni service principal que rotar.
+
 
 ---
 
-## 10. Integración con el clúster Súbete
+## 10. Despliegue en Azure: ACR y Container Apps
+
+El código corre en **Azure**, en la región **`mexicocentral`**, dentro del grupo de recursos **`rg-pipeline-subete-B`**. Cada pieza tiene un rol claro:
+
+| Recurso de Azure | Qué es | Qué hace aquí |
+| --- | --- | --- |
+| **ACR** — Azure Container Registry (`acrorduzsubete`) | Almacén **privado** de imágenes Docker | Guarda las imágenes que construye el pipeline. Es el "origen" del que Container Apps baja el código a ejecutar. |
+| **Container Apps** — `crud-api`, `mid-api` | Motor que **ejecuta contenedores** en la nube | Cada servicio vive en su propia app: recibe la imagen del ACR, la levanta, la expone por HTTPS y escala. |
+| **Container Apps Environment** — `cae-subete-b` | Entorno compartido | Sostiene ambas apps: fija la región, agrupa logs y les da el dominio `*.azurecontainerapps.io`. |
+| **Managed Identity** — `id-pipeline-subete-b` | Identidad de Azure con permisos que **tú otorgas** | El "pase" sin contraseñas: el pipeline la usa para **subir** imágenes al ACR (`AcrPush`) y Container Apps las **baja** (`AcrPull`). |
+| **PostgreSQL Flexible Server** (`pg-orduz-subete-b`) | Base de datos PostgreSQL gestionada | Base de datos propia del `crud-api`; corre las mismas migraciones Sequelize que en local. |
+
+### 10.1 ACR — Azure Container Registry
+
+El pipeline (`docker build`) produce una imagen por servicio y la **sube al ACR** con la etiqueta del SHA del commit. ACR es el intermediario: nadie despliega "de mi laptop a la nube", sino **de mi laptop → ACR → Container Apps**. Así siempre se ejecuta exactamente la imagen que pasó las pruebas.
+
+Registro en el pipeline: `az acr login --name acrorduzsubete`, autenticado con la identidad administrada (no con usuario/contraseña).
+
+### 10.2 Container Apps — dónde corre el código
+
+Dos aplicaciones, una por servicio:
+
+| App | Servicio | Puerto | URL |
+| --- | --- | --- | --- |
+| `crud-api` | `services/crud-api` | `3001` | https://crud-api.agreeablegrass-fbaae12e.mexicocentral.azurecontainerapps.io |
+| `mid-api` | `services/mid-api` | `3002` | https://mid-api.agreeablegrass-fbaae12e.mexicocentral.azurecontainerapps.io |
+
+Cada app:
+
+- **baja la imagen del ACR** con su identidad administrada (sin `ACR_USERNAME`/`ACR_PASSWORD`);
+- **expone el puerto** de su servicio por HTTPS (ingress externo);
+- **escala** entre 1 y N réplicas y **crea una nueva revisión** con cada despliegue (así se puede volver atrás);
+- tiene un **sondeo de estado** contra `GET /health`, que el pipeline usa como prueba de humo.
+
+**Autenticación del registro:** cada app tiene configurado el registro `acrorduzsubete.azurecr.io` apuntando a la identidad `id-pipeline-subete-b` (Aplicación → Contenedores → Origen: Azure Container Registry → Autenticación: Identidad administrada).
+
+> ⚠️ Este entorno es de tipo **Express**, que **no** admite identidad de *sistema* para el registro (`ExpressRegistrySystemIdentityNotSupported`); sí admite identidad de *usuario*, que es la que usamos.
+
+### 10.3 Identidad administrada — cómo se conectan sin contraseñas
+
+La identidad `id-pipeline-subete-b` se usa en dos sitios:
+
+1. **GitHub Actions → ACR:** el pipeline obtiene un token de corta duración vía **OIDC** (`azure/login@v2`) y con él sube imágenes (`AcrPush`).
+2. **Container Apps → ACR:** al desplegar, la app baja su imagen con la misma identidad (`AcrPull`).
+
+Ventaja: **no existe ninguna contraseña de Azure en el repo ni en GitHub.** Los permisos se otorgan por rol y se pueden revocar en un minuto.
+
+### 10.4 Cómo llega una imagen a producción
+
+```mermaid
+flowchart LR
+    A[PR aprobado y fusionado en main] --> B[deploy.yml]
+    B --> C[docker build de cada servicio]
+    C --> D[Push al ACR<br/>acrorduzsubete]
+    D --> E[Container Apps<br/>crea una nueva revisión]
+    E --> F[Prueba de humo<br/>GET /health == 200]
+    F --> G[✅ Despliegue listo]
+```
+
+Hasta que un PR se fusione en `main`, las apps corren la imagen `placeholder` (por eso `/health` aún no responde 200): sirve para validar que la infraestructura —ACR, identidad y Container Apps— ya funciona.
+
+### 10.5 Variables y secretos en Azure
+
+| App | Secreto (minúsculas) | Variable de entorno asociada |
+| --- | --- | --- |
+| `crud-api` | `database-url` | `DATABASE_URL` |
+| `crud-api` | `gateway-secret` | `GATEWAY_SECRET` |
+| `mid-api` | `gateway-secret` | `GATEWAY_SECRET` |
+| `mid-api` | `gateway-client-secret` | `GATEWAY_CLIENT_SECRET` |
+
+Los nombres de **secreto** en Container Apps deben ir en **minúsculas** y guiones; las **variables de entorno** sí van en mayúsculas y se enlazan con `NOMBRE_VAR=secretref:nombre-secreto`.
+
+---
+
+## 11. Integración con el clúster Súbete
 
 | Tema | Acuerdo |
 | --- | --- |
@@ -361,22 +453,29 @@ _(La plataforma exacta se documenta aquí cuando el grupo la cierre: Azure Conta
 
 ---
 
-## 11. Ficha del API de tercero
+## 12. Ficha del API de tercero
 
-> **Estado: plantilla para completar** en los primeros días del proyecto (sección 6 del enunciado). La categoría sugerida para nuestro grupo es *validación de correo/datos* o *análisis de texto de comentarios*; el cliente del MID ya está preparado para consumirlo con timeout, reintentos, caché y plan de degradación.
+**API elegida: OpenAI Moderation API** — analiza el texto de los comentarios de las calificaciones para detectar contenido ofensivo, sexual, de odio, autolesiones, etc.
 
 | Campo | Contenido |
 | --- | --- |
-| **Nombre y enlace a la documentación** | _(por completar)_ |
-| **Qué hace y por qué lo elegimos** | Analiza el texto de los comentarios de las calificaciones para detectar contenido ofensivo o spam _(justificar la elección con la comparación hecha)_ |
-| **Límites y condiciones de uso** | _(por completar: rate limit, atribución, identificación de la aplicación)_ |
-| **Costo** | _(por completar: plan gratuito / crédito de estudiante)_ |
-| **Autenticación** | _(por completar: API key en header `Authorization`, ya soportada por el cliente)_ |
-| **Qué pasa si falla / plan de degradación** | **Definido:** por defecto responde con valor por defecto `{ etiqueta: "desconocido", confianza: 0, degradado: true }`; alternativamente `TERCERO_PLAN_DEGRADACION=503` → `503 tercero_no_disponible`. Declarado en el OpenAPI del MID; probado con mocks en `tests/tercero.client.test.ts` |
+| **Nombre y enlace a la documentación** | OpenAI Moderation API — https://platform.openai.com/docs/guides/moderation |
+| **Qué hace y por qué lo elegimos** | Recibe un texto y devuelve `flagged` (boolean) más las categorías y puntajes. Lo elegimos porque es un servicio gestionado, sin infraestructura propia, con un endpoint simple (POST `/v1/moderations`) y un modelo (`omni-moderation-latest`) que cubre las categorías relevantes para comentarios de usuarios. |
+| **Límites y condiciones de uso** | Rate limits por cuenta de OpenAI; requiere `OPENAI_API_KEY`. Se respeta con timeout, reintentos limitados y caché por texto (TTL configurable). |
+| **Costo** | Gratuito para el endpoint de moderación (según la cuenta de OpenAI). |
+| **Autenticación** | Bearer token: `Authorization: Bearer ${OPENAI_API_KEY}`, enviado por el cliente en `src/clients/openai.moderation.client.ts`. |
+| **Qué pasa si falla / plan de degradación** | Configurable con `OPENAI_MODERATION_PLAN_DEGRADACION`: `permitir` (por defecto) → la calificación continúa y la moderación queda marcada como `degradado: true`; `503` → responde `503 moderacion_no_disponible`. Declarado en el OpenAPI del MID. Las fallas no se cachean (el siguiente intento reintenta). Probado con mocks en `tests/openai.moderation.client.test.ts`. |
+| **Variables de entorno** | `OPENAI_API_KEY`, `OPENAI_MODERATION_URL`, `OPENAI_MODERATION_MODEL`, `OPENAI_MODERATION_TIMEOUT_MS`, `OPENAI_MODERATION_MAX_RETRIES`, `OPENAI_MODERATION_CACHE_TTL_MS`, `OPENAI_MODERATION_PLAN_DEGRADACION`, `OPENAI_MODERATION_FAIL_THRESHOLD`. |
+
+**Implementación en el código:**
+- `src/clients/openai.moderation.client.ts`: `crearClienteModeracion` — POST al endpoint, timeout (`AbortController`), reintentos limitados, caché en memoria por hash SHA-256 del texto normalizado (TTL), plan de degradación, rechazo por `flagged: true` o por umbral de puntaje (`OPENAI_MODERATION_FAIL_THRESHOLD`).
+- `src/modules/calificaciones-validadas/calificacionesValidadas.service.ts`: si hay `comentario` no vacío, se modera; si `flagged` → `400 comentario_no_permitido`; si OpenAI falla, se aplica el plan de degradación.
+- `src/config/env.ts`: bloque `moderacion` centralizado.
+- `clients/index.ts`: fábrica perezosa `clienteModeracion()`.
 
 ---
 
-## 12. Integrantes
+## 13. Integrantes
 
 | Integrante | Código|
 | --- | --- |

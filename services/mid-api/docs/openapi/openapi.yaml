@@ -1,7 +1,7 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
   title: API MID — Puntaje de confianza y calificaciones validadas (Grupo B)
-  version: 0.1.0
+  version: 0.2.0
   description: |
     API MID del **Grupo B — Pasajeros y reputación** del clúster Súbete.
     No es dueña de los datos básicos: aplica reglas de negocio combinando
@@ -13,26 +13,19 @@ info:
     2. `POST /calificaciones/validadas` — califica solo viajes reales y
        completados, validando la reserva con el grupo Reservas.
 
-    TODO (cada integrante completa su parte):
-    - Documentar los cuerpos, respuestas y códigos de error de cada operación.
-    - Agregar los schemas de `components/schemas` (PuntajePerfil,
-      ResultadoValidacion, etc.).
+    ## Reglas de integración obligatorias del clúster
 
-    ## Dependencias
-
-    | Vecino | Uso | Alcance |
-    | --- | --- | --- |
-    | crud-api (nuestro grupo) | perfiles y calificaciones | `perfiles:leer` |
-    | API Reservas (grupo C) | historial de reservas y estados | `reservas:leer` |
-    | API de tercero | análisis de texto de comentarios | ver ficha del README |
-
-    Reglas de integración obligatorias del clúster:
     - Cabecera `X-Gateway-Secret` (401 sin ella, salvo `/health`).
+    - Token OAuth2 Client Credentials con el alcance que declara cada operación
+      (lo valida el gateway; sin alcance, 403).
     - Formato de error común: `{ "codigo": "...", "mensaje": "...", "detalle": {} }`.
     - 401 del vecino → renueva token y reintenta 1 vez; luego 503.
-    - Vecino caído (503/timeout/red) → 503 `<contexto>_no_disponible`.
-    - API de tercero: plan de degradación declarado (`valor_por_defecto` o `503`);
-      nunca bloquea la calificación si es `valor_por_defecto`.
+    - Vecino caído (503/timeout/red) → 503, sin devolver datos parciales.
+    - OpenAI Moderation API: modera el comentario; si falla, hay timeout o se
+      agotan los reintentos se aplica el plan de degradación (`permitir` →
+      continúa marcado como degradado; `503` → 503 `moderacion_no_disponible`).
+      Nunca bloquea la calificación si el plan es `permitir`. Nunca expone la
+      API key ni detalles del proveedor.
   contact:
     name: Grupo B — Pasajeros y reputación (Clúster Súbete)
 servers:
@@ -40,8 +33,11 @@ servers:
     description: Desarrollo local
 tags:
   - name: Salud
+    description: Verificación de que el servicio está vivo
   - name: Puntaje
+    description: Puntaje de confianza e insignia de un perfil
   - name: Calificaciones
+    description: Calificaciones validadas contra Reservas
 
 paths:
   /health:
@@ -52,7 +48,7 @@ paths:
       tags: [Salud]
       security: []
       responses:
-        '200':
+        "200":
           description: Servicio vivo
           content:
             application/json:
@@ -60,72 +56,333 @@ paths:
                 type: object
                 required: [estado, servicio]
                 properties:
-                  estado: { type: string, examples: ['ok'] }
-                  servicio: { type: string, examples: ['mid-api'] }
+                  estado: { type: string, example: ok }
+                  servicio: { type: string, example: mid-api }
+        "405": { $ref: "#/components/responses/Error405" }
 
   /perfiles/{id}/puntaje:
     parameters:
-      - $ref: '#/components/parameters/IdPerfil'
+      - $ref: "#/components/parameters/IdPerfil"
     get:
       operationId: obtenerPuntaje
       summary: Puntaje de confianza e insignia de un perfil
       description: |
-        TODO (P-HU3): puntaje 0–5 (promedio ponderado con últimos 30 días
-        al doble, menos tasa de cancelación × 2) e insignia. Si el perfil no
-        existe → 404; si Reservas no responde → 503 (sin puntaje incompleto).
+        Calcula el puntaje de confianza combinando las calificaciones recibidas
+        por el perfil y sus reservas.
+
+        **Cálculo**
+        - Promedio ponderado de estrellas: las calificaciones de los últimos
+          30 días pesan el doble que las anteriores.
+        - `tasaCancelacion` = reservas canceladas / total de reservas
+          (0 si el perfil no tiene reservas).
+        - `puntaje` = promedio ponderado − 2 × tasa de cancelación, limitado
+          entre 0 y 5.
+
+        **Insignia** (se evalúa en este orden)
+        1. `nuevo`: menos de 5 viajes completados, sin importar el puntaje.
+        2. `confiable`: puntaje de 4.5 o más y tasa de cancelación menor a 10 %.
+        3. `en_observacion`: puntaje menor a 3.5 o tasa de cancelación mayor a 30 %.
+        4. `regular`: cualquier otro caso.
+
+        **Dependencias** (siempre a través del API Gateway): calificaciones en
+        CRUD con `GET /calificaciones?paraPerfilId={id}` y reservas con
+        `GET /reservas?usuarioId={id}`.
+
+        **Alcance requerido:** `perfiles:leer` (lo usan MID Rutas y MID Reservas).
       tags: [Puntaje]
       security:
-        - bearerAuth: []
+        - clientCredentials: [perfiles:leer]
           cabeceraSecreta: []
       responses:
-        '200':
+        "200":
           description: Puntaje del perfil
           content:
             application/json:
-              schema: { type: object }
-        '401': { $ref: '#/components/responses/Error401' }
-        '404': { $ref: '#/components/responses/Error404' }
-        '503': { $ref: '#/components/responses/Error503' }
+              schema:
+                type: object
+                required:
+                  - puntaje
+                  - insignia
+                  - viajesCompletados
+                  - tasaCancelacion
+                  - totalCalificaciones
+                properties:
+                  puntaje:
+                    type: number
+                    minimum: 0
+                    maximum: 5
+                    description: Promedio ponderado menos dos veces la tasa de cancelación.
+                  insignia:
+                    type: string
+                    enum: [nuevo, confiable, en_observacion, regular]
+                  viajesCompletados:
+                    type: integer
+                    minimum: 0
+                  tasaCancelacion:
+                    type: number
+                    minimum: 0
+                    maximum: 1
+                    description: Reservas canceladas sobre el total de reservas.
+                  totalCalificaciones:
+                    type: integer
+                    minimum: 0
+              examples:
+                en_observacion:
+                  summary: Puntaje bajo (usr-05)
+                  value:
+                    puntaje: 3.4
+                    insignia: en_observacion
+                    viajesCompletados: 8
+                    tasaCancelacion: 0.2
+                    totalCalificaciones: 10
+                confiable:
+                  summary: Buen puntaje y sin cancelaciones (usr-01)
+                  value:
+                    puntaje: 5
+                    insignia: confiable
+                    viajesCompletados: 10
+                    tasaCancelacion: 0
+                    totalCalificaciones: 10
+                nuevo:
+                  summary: Menos de 5 viajes completados (usr-02)
+                  value:
+                    puntaje: 5
+                    insignia: nuevo
+                    viajesCompletados: 3
+                    tasaCancelacion: 0
+                    totalCalificaciones: 1
+                regular:
+                  summary: Puntaje intermedio y cancelaciones moderadas (usr-03)
+                  value:
+                    puntaje: 4.0
+                    insignia: regular
+                    viajesCompletados: 7
+                    tasaCancelacion: 0.15
+                    totalCalificaciones: 6
+        "400": { $ref: "#/components/responses/Error400" }            
+        "401": { $ref: "#/components/responses/Error401" }
+        "403": { $ref: "#/components/responses/Error403" }
+        "405": { $ref: "#/components/responses/Error405" }
+        "404":
+          description: El perfil no existe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              example:
+                codigo: perfil_no_encontrado
+                mensaje: El perfil no existe
+                detalle: {}
+        "503":
+          description: |
+            Reservas no está disponible. No se devuelve un puntaje parcial,
+            porque sin la tasa de cancelación el puntaje y la insignia serían
+            incorrectos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              example:
+                codigo: conexion_reservas
+                mensaje: No se pudo consultar el servicio de Reservas
+                detalle: {}
 
   /calificaciones/validadas:
     post:
       operationId: calificarViajeValidada
       summary: Califica un viaje completado validando contra Reservas
       description: |
-        TODO (P-HU4): 1) reserva existe → si no 404 `reserva_no_encontrada`;
-        2) estado `completada` → si no 409 `reserva_no_completada`;
-        3) ambos perfiles participantes → si no 403 `no_participante`;
-        4) analiza el comentario con el API de tercero (plan de degradación);
-        5) crea la calificación en el crud-api → 201.
+        Orden de validación:
+        1. La reserva existe; si no, 404 `reserva_no_encontrada`.
+        2. La reserva está `completada`; si no, 409 `reserva_no_completada`.
+        3. Ambos perfiles participaron en la reserva; si no, 403 `no_participante`.
+        4. Si hay comentario, se modera con OpenAI Moderation API. Si es
+           inapropiado, 400 `comentario_no_permitido`. Si OpenAI falla, se aplica
+           el plan de degradación (`permitir` continúa marcado como degradado;
+           `503` responde 503 `moderacion_no_disponible`).
+        5. Se crea la calificación en el crud-api y se responde 201.
+
+        Si Reservas no responde, 503: no se califica sin validar el viaje.
+
+        **Alcance requerido:** `calificaciones:escribir`.
       tags: [Calificaciones]
       security:
-        - bearerAuth: []
+        #dejar este porque no aparece uno que cumpla para él y no se puede dejar vacío
+        - clientCredentials: [calificaciones:escribir]
           cabeceraSecreta: []
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object }
+            schema:
+              type: object
+              required: [reservaId, deId, paraId, estrellas]
+              properties:
+                reservaId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  pattern: '^[^\s\x00-\x1f\x7f]+$'
+                  example: res-0001
+                deId:
+                  type: string
+                  minLength: 5
+                  maxLength: 25
+                  pattern: '^usr-[0-9]{1,21}$'
+                  example: usr-12
+                paraId:
+                  type: string
+                  minLength: 5
+                  maxLength: 25
+                  pattern: '^usr-[0-9]{1,21}$'
+                  example: usr-05
+                estrellas:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  example: 4
+                comentario:
+                  type: string
+                  maxLength: 500
+                  example: Viaje puntual y amable
+            example:
+              reservaId: res-0001
+              deId: usr-12
+              paraId: usr-05
+              estrellas: 4
+              comentario: Viaje puntual y amable
       responses:
-        '201':
-          description: Calificación creada (con el análisis del comentario)
+        "201":
+          description: Calificación creada
           content:
             application/json:
-              schema: { type: object }
-        '400': { $ref: '#/components/responses/Error400' }
-        '401': { $ref: '#/components/responses/Error401' }
-        '403': { $ref: '#/components/responses/Error403' }
-        '404': { $ref: '#/components/responses/Error404' }
-        '409': { $ref: '#/components/responses/Error409' }
-        '503': { $ref: '#/components/responses/Error503' }
+              schema:
+                type: object
+                required: [id, reservaId, dePerfilId, paraPerfilId, estrellas]
+                properties:
+                  id:
+                    type: string
+                    example: cal-0042
+                  reservaId:
+                    type: string
+                    example: res-0001
+                  dePerfilId:
+                    type: string
+                    example: usr-12
+                  paraPerfilId:
+                    type: string
+                    example: usr-05
+                  estrellas:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                    example: 4
+                  comentario:
+                    type: string
+                    example: Viaje puntual y amable
+              example:
+                id: cal-0042
+                reservaId: res-0001
+                dePerfilId: usr-12
+                paraPerfilId: usr-05
+                estrellas: 4
+                comentario: Viaje puntual y amable
+        "400":
+          description: JSON malformado, datos inválidos o comentario no permitido por la moderación
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              examples:
+                json_malformado:
+                  summary: El cuerpo no contiene JSON válido
+                  value:
+                    codigo: datos_invalidos
+                    mensaje: Los datos enviados no son válidos
+                    detalle:
+                      errores: [El cuerpo debe ser un JSON válido]
+                peticion_invalida:
+                  summary: Estrellas fuera de rango o campo faltante
+                  value:
+                    codigo: peticion_invalida
+                    mensaje: Datos inválidos
+                    detalle:
+                      { campo: estrellas, problema: debe estar entre 1 y 5 }
+                comentario_no_permitido:
+                  summary: Rechazado por la moderación
+                  value:
+                    codigo: comentario_no_permitido
+                    mensaje: El comentario no cumple las normas de la plataforma
+                    detalle: {}
+        "401": { $ref: "#/components/responses/Error401" }
+        "405": { $ref: "#/components/responses/Error405" }
+        "403":
+          description: |
+            Token válido pero sin el alcance necesario, o alguno de los perfiles
+            no participó en la reserva (`no_participante`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              example:
+                codigo: no_participante
+                mensaje: Alguno de los perfiles no participó en la reserva
+                detalle: {}
+        "404":
+          description: La reserva no existe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              example:
+                codigo: reserva_no_encontrada
+                mensaje: La reserva no existe
+                detalle: {}
+        "409":
+          description: La reserva no está completada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              example:
+                codigo: reserva_no_completada
+                mensaje: Solo se pueden calificar reservas completadas
+                detalle: {}
+        "503":
+          description: |
+            Reservas o el servicio de moderación no están disponibles (este
+            último solo si el plan de degradación es `503`). No se califica sin
+            validar.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              examples:
+                conexion_reservas:
+                  summary: Reservas caído
+                  value:
+                    codigo: conexion_reservas
+                    mensaje: No se pudo consultar el servicio de Reservas
+                    detalle: {}
+                moderacion_no_disponible:
+                  summary: Moderación caída con plan de degradación 503
+                  value:
+                    codigo: moderacion_no_disponible
+                    mensaje: No se pudo moderar el comentario
+                    detalle: {}
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: 'JWT de corta duración emitido por el API Gateway. Alcances: `perfiles:leer`, `reservas:leer`.'
+    clientCredentials:
+      type: oauth2
+      description: Token emitido para el cliente; el gateway valida el alcance de cada operación.
+      flows:
+        clientCredentials:
+          #cambiar
+          tokenUrl: http://localhost:8080/token
+          scopes:
+            perfiles:leer: Consultar perfiles y puntajes
+            calificaciones:escribir: Crear calificaciones validadas
     cabeceraSecreta:
       type: apiKey
       in: header
@@ -140,7 +397,10 @@ components:
       description: Identificador del perfil
       schema:
         type: string
-        examples: ['usr-01']
+        minLength: 4
+        maxLength: 25
+        pattern: "^usr-[0-9]+$"
+        example: usr-01
 
   schemas:
     ErrorComun:
@@ -150,41 +410,120 @@ components:
       properties:
         codigo:
           type: string
-          examples: ['reserva_no_completada']
+          example: reserva_no_completada
         mensaje:
           type: string
+          example: Solo se pueden calificar reservas completadas
         detalle:
           type: object
           additionalProperties: true
+    Insignia:
+      type: string
+      enum: [nuevo, confiable, en_observacion, regular]
+    PuntajePerfil:
+      type: object
+      required:
+        [
+          puntaje,
+          insignia,
+          viajesCompletados,
+          tasaCancelacion,
+          totalCalificaciones,
+        ]
+      properties:
+        puntaje:
+          type: number
+          minimum: 0
+          maximum: 5
+          description: Promedio ponderado menos dos veces la tasa de cancelación.
+          example: 3.4
+        insignia:
+          $ref: "#/components/schemas/Insignia"
+        viajesCompletados:
+          type: integer
+          minimum: 0
+          example: 8
+        tasaCancelacion:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Reservas canceladas sobre el total de reservas.
+          example: 0.2
+        totalCalificaciones:
+          type: integer
+          minimum: 0
+          description: Cantidad de calificaciones recibidas por el perfil.
+          example: 10
+    CalificacionNueva:
+      type: object
+      required: [reservaId, deId, paraId, estrellas]
+      properties:
+        reservaId: { type: string, example: res-0001 }
+        deId: { type: string, example: usr-12 }
+        paraId: { type: string, example: usr-05 }
+        estrellas: { type: integer, minimum: 1, maximum: 5, example: 4 }
+        comentario:
+          { type: string, maxLength: 500, example: Viaje puntual y amable }
+    Calificacion:
+      type: object
+      required: [id, reservaId, dePerfilId, paraPerfilId, estrellas]
+      properties:
+        id: { type: string, example: cal-0042 }
+        reservaId: { type: string, example: res-0001 }
+        dePerfilId: { type: string, example: usr-12 }
+        paraPerfilId: { type: string, example: usr-05 }
+        estrellas: { type: integer, minimum: 1, maximum: 5, example: 4 }
+        comentario: { type: string, example: Viaje puntual y amable }
 
   responses:
     Error400:
-      description: Datos inválidos (formato común)
+      description: Los datos enviados no son válidos
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorComun' }
+          schema:
+            $ref: "#/components/schemas/ErrorComun"
+          example:
+            codigo: datos_invalidos
+            mensaje: Los datos enviados no son válidos
+            detalle: 
+              errores:
+              - id: no tiene un formato válido
+    Error405:
+      description: El método HTTP no está permitido para esta ruta
+      headers:
+        Allow:
+          description: Métodos HTTP permitidos para la ruta
+          schema:
+            type: string
+          example: POST
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorComun"
+          example:
+            codigo: metodo_no_permitido
+            mensaje: El método TRACE no está permitido para esta ruta
+            detalle:
+              metodo: TRACE
+              ruta: /calificaciones/validadas
+              metodosPermitidos: [POST]
     Error401:
-      description: Sin cabecera secreta del gateway (`cabecera_gateway_invalida`)
+      description: Token ausente, inválido o vencido, o falta la cabecera secreta del gateway (`cabecera_gateway_invalida`)
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorComun' }
+          schema:
+            $ref: "#/components/schemas/ErrorComun"
+          example:
+            codigo: cabecera_gateway_invalida
+            mensaje: Falta la cabecera del gateway
+            detalle: {}
     Error403:
-      description: Los perfiles no participaron en la reserva (`no_participante`)
+      description: Token válido, pero sin el alcance necesario
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorComun' }
-    Error404:
-      description: Recurso no encontrado (formato común)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorComun' }
-    Error409:
-      description: Conflicto de negocio (formato común)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorComun' }
-    Error503:
-      description: Vecino no disponible (formato común)
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ErrorComun' }
+          schema:
+            $ref: "#/components/schemas/ErrorComun"
+          example:
+            codigo: sin_permiso
+            mensaje: El token no tiene el alcance necesario
+            detalle: {}

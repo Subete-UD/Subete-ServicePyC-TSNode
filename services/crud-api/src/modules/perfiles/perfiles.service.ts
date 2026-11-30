@@ -1,13 +1,16 @@
-import { pendiente } from '../../middleware/errores.js';
-import type { FiltroListadoPerfiles, PerfilEntrada } from './perfiles.schemas.js';
+import { Perfil as PerfilModelo } from '../../db/models/index.js';
+import { AppError } from '../../middleware/errores.js';
+import { esErrorPg, PG_UNICIDAD, traducirValidacionModelo } from '../comunes/erroresPg.js';
+import type { FiltroListadoPerfiles, PerfilEntrada, Rol } from './perfiles.schemas.js';
 
+/** Perfil tal como lo expone el API (camelCase, igual que el resto del clúster). */
 export interface Perfil {
   id: string;
   nombre: string;
   correo: string;
-  rol: 'pasajero' | 'conductor' | 'ambos';
+  rol: Rol;
   activo: boolean;
-  creado_en: Date;
+  creadoEn: Date;
 }
 
 export interface ListadoPerfiles {
@@ -17,38 +20,95 @@ export interface ListadoPerfiles {
   porPagina: number;
 }
 
-/**
- * TODO: lista perfiles con filtro por rol y paginación.
- *   - los perfiles desactivados NO aparecen en el listado
- *   - devuelve `total` para que el cliente calcule las páginas
- * Uso: `consultar` / `consultarUno` de src/db/pool.ts (SQL parametrizado).
- */
-export async function listarPerfiles(_filtros: FiltroListadoPerfiles): Promise<ListadoPerfiles> {
-  return pendiente('listarPerfiles');
+const RESTRICCION_CORREO = 'perfiles_correo_unico';
+
+function aVista(fila: PerfilModelo): Perfil {
+  return {
+    id: fila.id,
+    nombre: fila.nombre,
+    correo: fila.correo,
+    rol: fila.rol,
+    activo: fila.activo,
+    creadoEn: fila.creadoEn,
+  };
+}
+
+function noEncontrado(id: string): AppError {
+  return new AppError(404, 'perfil_no_encontrado', `No existe el perfil ${id}`, { id });
 }
 
 /**
- * TODO (P-HU1): crea un perfil con id autogenerado (`usr-…`).
- *   - correo repetido → 409 `correo_ya_registrado` (índice único, sin carrera)
+ * P-HU1: el índice único sobre lower(correo) resuelve la carrera entre dos
+ * peticiones simultáneas: Postgres responde 23505 y lo traducimos a 409.
  */
-export async function crearPerfil(_entrada: PerfilEntrada): Promise<Perfil> {
-  return pendiente('crearPerfil');
-}
-
-/** TODO: detalle de un perfil; si no existe → 404 `perfil_no_encontrado`. */
-export async function obtenerPerfil(_id: string): Promise<Perfil> {
-  return pendiente('obtenerPerfil');
-}
-
-/** TODO: actualiza nombre, correo y rol → 200 / 400 / 404 / 409 (correo repetido). */
-export async function actualizarPerfil(_id: string, _entrada: PerfilEntrada): Promise<Perfil> {
-  return pendiente('actualizarPerfil');
+function traducirErrores(err: unknown, correo: string): never {
+  if (esErrorPg(err, PG_UNICIDAD, RESTRICCION_CORREO)) {
+    throw new AppError(409, 'correo_ya_registrado', 'Ya existe un perfil con ese correo', {
+      correo,
+    });
+  }
+  traducirValidacionModelo(err);
+  throw err;
 }
 
 /**
- * TODO: DELETE = desactivación lógica (`activo = false`), no borra el registro
- * porque sus calificaciones siguen siendo históricas → 204 / 404.
+ * GET /perfiles — perfiles activos con filtro por rol y paginación.
+ * Devuelve `total` para que el cliente calcule las páginas.
  */
-export async function desactivarPerfil(_id: string): Promise<void> {
-  return pendiente('desactivarPerfil');
+export async function listarPerfiles(filtros: FiltroListadoPerfiles): Promise<ListadoPerfiles> {
+  const { rows, count } = await PerfilModelo.findAndCountAll({
+    where: { activo: true, ...(filtros.rol !== undefined && { rol: filtros.rol }) },
+    order: [['id', 'ASC']],
+    limit: filtros.porPagina,
+    offset: (filtros.pagina - 1) * filtros.porPagina,
+  });
+
+  return {
+    datos: rows.map(aVista),
+    total: count,
+    pagina: filtros.pagina,
+    porPagina: filtros.porPagina,
+  };
+}
+
+/** POST /perfiles — crea un perfil con id generado (`usr-13`, `usr-14`, …). */
+export async function crearPerfil(entrada: PerfilEntrada): Promise<Perfil> {
+  try {
+    const perfil = await PerfilModelo.create(entrada);
+    return aVista(perfil);
+  } catch (err) {
+    return traducirErrores(err, entrada.correo);
+  }
+}
+
+/**
+ * GET /perfiles/{id} — detalle; si no existe → 404 `perfil_no_encontrado`.
+ * Los perfiles desactivados se devuelven con `activo: false` (el MID lo usa).
+ */
+export async function obtenerPerfil(id: string): Promise<Perfil> {
+  const perfil = await PerfilModelo.findByPk(id);
+  if (!perfil) throw noEncontrado(id);
+  return aVista(perfil);
+}
+
+/** PUT /perfiles/{id} — actualiza nombre, correo y rol → 200 / 404 / 409. */
+export async function actualizarPerfil(id: string, entrada: PerfilEntrada): Promise<Perfil> {
+  try {
+    const [, filas] = await PerfilModelo.update(entrada, { where: { id }, returning: true });
+    const perfil = filas[0];
+    if (!perfil) throw noEncontrado(id);
+    return aVista(perfil);
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    return traducirErrores(err, entrada.correo);
+  }
+}
+
+/**
+ * DELETE /perfiles/{id} — desactivación lógica (`activo = false`). No borra
+ * el registro porque sus calificaciones siguen siendo históricas → 204 / 404.
+ */
+export async function desactivarPerfil(id: string): Promise<void> {
+  const [afectadas] = await PerfilModelo.update({ activo: false }, { where: { id } });
+  if (afectadas === 0) throw noEncontrado(id);
 }

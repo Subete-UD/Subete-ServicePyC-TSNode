@@ -1,6 +1,6 @@
 import { crearApp } from './app.js';
 import { config } from './config/env.js';
-import { probarConexion, cerrarPool } from './db/pool.js';
+import { probarConexion, cerrarConexion as cerrarPool } from './db/sequelize.js';
 
 async function main(): Promise<void> {
   // Verifica la conexión a PostgreSQL antes de aceptar tráfico.

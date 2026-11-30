@@ -1,66 +1,73 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
-import { pool } from './pool.js';
+import { pathToFileURL } from 'node:url';
+import { SequelizeStorage, Umzug } from 'umzug';
+import { sequelize } from './sequelize.js';
+import * as m0001 from './migraciones/0001-crear-perfiles.js';
+import * as m0002 from './migraciones/0002-crear-calificaciones.js';
+import * as m0003 from './migraciones/0003-datos-semilla.js';
 
 /**
- * Aplica las migraciones pendientes de forma idempotente:
- *   - crea la tabla de control `schema_migraciones`,
- *   - ejecuta cada .sql ordenado alfabéticamente dentro de una transacción,
- *   - registra cuáles ya se aplicaron.
+ * Migraciones con Sequelize (QueryInterface) ejecutadas por Umzug:
+ *   - cada migración corre una sola vez, en orden;
+ *   - las ya aplicadas quedan registradas en la tabla `schema_migraciones`;
+ *   - cada una tiene `up` (aplicar) y `down` (revertir).
  *
- * Uso: `npm run db:migrar` (desde services/crud-api).
+ * Se listan a mano (no con un glob) para que funcionen igual con tsx en
+ * desarrollo y con el código compilado en dist/ dentro del contenedor.
+ *
+ * Uso:
+ *   npm run db:migrar           aplica las pendientes (desarrollo)
+ *   npm run db:revertir         revierte la última
+ *   npm run db:migrar:prod      aplica las pendientes desde dist/ (contenedor)
  */
-async function main(): Promise<void> {
-  const directorio = fileURLToPath(new URL('./migrations/', import.meta.url));
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS schema_migraciones (
-      nombre       text PRIMARY KEY,
-      aplicada_en  timestamptz NOT NULL DEFAULT now()
-    )
-  `);
-
-  const archivos = (await readdir(directorio))
-    .filter((nombre) => nombre.endsWith('.sql'))
-    .sort();
-
-  for (const archivo of archivos) {
-    const yaAplicada = await pool.query('SELECT 1 FROM schema_migraciones WHERE nombre = $1', [
-      archivo,
-    ]);
-    if ((yaAplicada.rowCount ?? 0) > 0) {
-      console.log(`[migraciones] omitida (ya aplicada): ${archivo}`);
-      continue;
-    }
-
-    const sql = await readFile(join(directorio, archivo), 'utf8');
-    // Archivos esqueleto (solo comentarios): se omiten hasta que se implementen.
-    const sinSentencias = sql.replace(/--[^\n]*/g, '').trim() === '';
-    if (sinSentencias) {
-      console.log(`[migraciones] omitida (esqueleto sin sentencias): ${archivo}`);
-      continue;
-    }
-    const cliente = await pool.connect();
-    try {
-      await cliente.query('BEGIN');
-      await cliente.query(sql);
-      await cliente.query('INSERT INTO schema_migraciones (nombre) VALUES ($1)', [archivo]);
-      await cliente.query('COMMIT');
-      console.log(`[migraciones] aplicada: ${archivo}`);
-    } catch (err) {
-      await cliente.query('ROLLBACK');
-      throw err;
-    } finally {
-      cliente.release();
-    }
-  }
-
-  await pool.end();
-  console.log('[migraciones] listo.');
+function crearMigrador(log: (mensaje: string) => void) {
+  return new Umzug({
+    migrations: [
+      { name: '0001-crear-perfiles', ...m0001 },
+      { name: '0002-crear-calificaciones', ...m0002 },
+      { name: '0003-datos-semilla', ...m0003 },
+    ],
+    context: sequelize.getQueryInterface(),
+    storage: new SequelizeStorage({ sequelize, tableName: 'schema_migraciones' }),
+    logger: {
+      info: (evento) => {
+        const e = evento as { event?: string; name?: string };
+        if (e.event === 'migrated') log(`[migraciones] aplicada: ${e.name}`);
+        if (e.event === 'reverted') log(`[migraciones] revertida: ${e.name}`);
+      },
+      warn: (m) => log(`[migraciones] ${JSON.stringify(m)}`),
+      error: (m) => log(`[migraciones] ${JSON.stringify(m)}`),
+      debug: () => {},
+    },
+  });
 }
 
-main().catch((err) => {
-  console.error('[migraciones] falló:', err instanceof Error ? err.message : err);
-  process.exit(1);
-});
+/** Aplica las migraciones pendientes (las pruebas de integración la usan). */
+export async function aplicarMigraciones(
+  log: (mensaje: string) => void = console.log,
+): Promise<void> {
+  const aplicadas = await crearMigrador(log).up();
+  if (aplicadas.length === 0) log('[migraciones] no hay migraciones pendientes');
+}
+
+/** Revierte la última migración aplicada. */
+export async function revertirUltima(log: (mensaje: string) => void = console.log): Promise<void> {
+  await crearMigrador(log).down();
+}
+
+// Solo corre como script cuando se ejecuta directamente.
+const esScript =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (esScript) {
+  const accion = process.argv[2] === 'revertir' ? revertirUltima : aplicarMigraciones;
+  accion()
+    .then(async () => {
+      await sequelize.close();
+      console.log('[migraciones] listo.');
+    })
+    .catch(async (err) => {
+      console.error('[migraciones] falló:', err instanceof Error ? err.message : err);
+      await sequelize.close();
+      process.exit(1);
+    });
+}
