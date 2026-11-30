@@ -225,7 +225,7 @@ paths:
         `POST /calificaciones/validadas`); aquí se aplican las reglas de datos:
         - estrellas fuera de 1–5 → `400 datos_invalidos`
         - auto-calificación → `400 auto_calificacion`
-        - perfil inexistente → `400 perfil_inexistente`
+        - perfil inexistente o desactivado → `400 perfil_inexistente`
         - misma reserva y mismo autor → `409 calificacion_duplicada`
       tags: [Calificaciones]
       security:
@@ -255,10 +255,10 @@ paths:
                     mensaje: Nadie puede calificarse a sí mismo
                     detalle: { perfilId: usr-05 }
                 perfilInexistente:
-                  summary: Un perfil no existe
+                  summary: Un perfil no existe o está desactivado
                   value:
                     codigo: perfil_inexistente
-                    mensaje: Uno de los perfiles no existe
+                    mensaje: Uno de los perfiles no existe o está desactivado
                     detalle: { campo: paraPerfilId, id: usr-999 }
         '401': { $ref: '#/components/responses/Error401' }
         '403': { $ref: '#/components/responses/Error403' }
