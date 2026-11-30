@@ -207,7 +207,7 @@ paths:
         **Alcance requerido:** `calificaciones:escribir`.
       tags: [Calificaciones]
       security:
-        #dejar este porque no aparece uno que cumpla para él y no se puede dejar vacío
+        #Consenso de crear este scope
         - clientCredentials: [calificaciones:escribir]
           cabeceraSecreta: []
       requestBody:

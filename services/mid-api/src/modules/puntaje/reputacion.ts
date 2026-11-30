@@ -4,7 +4,6 @@ import { differenceInCalendarDays } from 'date-fns';
 
 /**
  * Reglas puras del puntaje de confianza (P-HU3).
- * Sin I/O: se prueban directamente con el runner de Node.
  */
 
 export type Insignia = 'nuevo' | 'confiable' | 'en_observacion' | 'regular';

@@ -55,7 +55,6 @@ export async function calcularPuntajePerfil(
   let perfil: PerfilVista;
   try {
     perfil = await dependencias.perfiles.obtener(idPerfil);
-
   } catch (error) {
     if (!(error instanceof AppError) || error.status !== 404) {
       throw error;

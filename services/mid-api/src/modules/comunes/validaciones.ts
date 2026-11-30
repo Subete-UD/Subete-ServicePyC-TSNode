@@ -58,7 +58,7 @@ export function parsearCalificacionValidada(cuerpo: unknown): CalificacionValida
 
   // Auto-calificación: código propio del clúster, más preciso que datos_invalidos.
   if (deId === paraId) {
-    throw new AppError(409, 'auto_calificacion', 'No puedes calificarte a ti mismo', {
+    throw new AppError(400, 'auto_calificacion', 'No puedes calificarte a ti mismo', {
       deId,
       paraId,
     });
