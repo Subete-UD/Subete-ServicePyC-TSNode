@@ -203,7 +203,7 @@ paths:
         5. Se crea la calificación en el crud-api y se responde 201.
 
         Si Reservas no responde, 503: no se califica sin validar el viaje.
-
+        Nota: deId` y `paraId` son distintos; si no, 400 `autocalificacion_no_permitida`.
         **Alcance requerido:** `calificaciones:escribir`.
       tags: [Calificaciones]
       security:
@@ -294,6 +294,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorComun"
               examples:
+                autocalificacion_no_permitida:
+                  summary: El perfil que califica y el calificado son el mismo
+                  value:
+                    codigo: auto_calificacion
+                    mensaje: No puedes calificarte a ti mismo
+                    detalle: {deId: usr-01,paraId: usr-01}
                 json_malformado:
                   summary: El cuerpo no contiene JSON válido
                   value:
