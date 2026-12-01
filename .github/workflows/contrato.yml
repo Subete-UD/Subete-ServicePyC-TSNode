@@ -1,0 +1,81 @@
+name: Validación del contrato MID
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  contrato-mid-api:
+    name: Schemathesis — contrato MID
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/mid-api
+    env:
+      NODE_ENV: production
+      MID_API_PORT: 3002
+      GATEWAY_SECRET: secreto-de-prueba
+      GATEWAY_URL: http://127.0.0.1:9999
+      GATEWAY_CLIENT_ID: mid-api-pruebas
+      GATEWAY_CLIENT_SECRET: secreto-cliente-de-prueba
+      HTTP_TIMEOUT_MS: 500
+      HTTP_REINTENTOS: 0
+      OPENAI_API_KEY: ""
+      OPENAI_MODERATION_PLAN_DEGRADACION: permitir
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/mid-api/package-lock.json
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de Node
+        run: npm ci
+
+      - name: Compilar servicio
+        run: npm run build
+
+      - name: Instalar Schemathesis
+        run: python -m pip install schemathesis
+
+      - name: Probar el servicio contra el contrato OpenAPI
+        shell: bash
+        run: |
+          npm start > mid-api.log 2>&1 &
+          servicio_pid=$!
+          trap 'kill "$servicio_pid" 2>/dev/null || true' EXIT
+
+          for intento in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3002/health >/dev/null; then
+              break
+            fi
+            if ! kill -0 "$servicio_pid" 2>/dev/null; then
+              cat mid-api.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          if ! curl --fail --silent http://127.0.0.1:3002/health >/dev/null; then
+            cat mid-api.log
+            echo "El mid-api no quedó disponible en el puerto 3002."
+            exit 1
+          fi
+
+          schemathesis run docs/openapi/openapi.yaml \
+            --url http://127.0.0.1:3002 \
+            -H "X-Gateway-Secret: ${GATEWAY_SECRET}" \
+            --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance

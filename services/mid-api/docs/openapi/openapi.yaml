@@ -21,11 +21,11 @@ info:
     - Formato de error común: `{ "codigo": "...", "mensaje": "...", "detalle": {} }`.
     - 401 del vecino → renueva token y reintenta 1 vez; luego 503.
     - Vecino caído (503/timeout/red) → 503, sin devolver datos parciales.
-    - OpenAI Moderation API: modera el comentario; si falla, hay timeout o se
-      agotan los reintentos se aplica el plan de degradación (`permitir` →
-      continúa marcado como degradado; `503` → 503 `moderacion_no_disponible`).
-      Nunca bloquea la calificación si el plan es `permitir`. Nunca expone la
-      API key ni detalles del proveedor.
+    - OpenAI Moderation API: modera comentarios no vacíos con timeout,
+      reintentos limitados y caché. Si falla, hay timeout o se agotan los
+      reintentos se aplica el plan de degradación (`permitir` → continúa la
+      creación; `503` → 503 `moderacion_no_disponible`). Nunca expone la API
+      key ni detalles del proveedor.
   contact:
     name: Grupo B — Pasajeros y reputación (Clúster Súbete)
 servers:
@@ -67,16 +67,19 @@ paths:
       operationId: obtenerPuntaje
       summary: Puntaje de confianza e insignia de un perfil
       description: |
-        Calcula el puntaje de confianza combinando las calificaciones recibidas
-        por el perfil y sus reservas.
+        Primero verifica que exista el perfil; luego combina las calificaciones
+        recibidas por el perfil y sus reservas. Devuelve 503 si no puede obtener
+        cualquiera de esos datos y no calcula un resultado parcial.
 
         **Cálculo**
         - Promedio ponderado de estrellas: las calificaciones de los últimos
-          30 días pesan el doble que las anteriores.
+          30 días calendario (incluido el día límite) pesan el doble que las
+          anteriores. Sin calificaciones, el promedio es 0.
         - `tasaCancelacion` = reservas canceladas / total de reservas
           (0 si el perfil no tiene reservas).
         - `puntaje` = promedio ponderado − 2 × tasa de cancelación, limitado
-          entre 0 y 5.
+          al intervalo 0–5. La tasa se redondea a 2 decimales y el puntaje final
+          a 1 decimal.
 
         **Insignia** (se evalúa en este orden)
         1. `nuevo`: menos de 5 viajes completados, sin importar el puntaje.
@@ -84,9 +87,11 @@ paths:
         3. `en_observacion`: puntaje menor a 3.5 o tasa de cancelación mayor a 30 %.
         4. `regular`: cualquier otro caso.
 
-        **Dependencias** (siempre a través del API Gateway): calificaciones en
-        CRUD con `GET /calificaciones?paraPerfilId={id}` y reservas con
-        `GET /reservas?usuarioId={id}`.
+        **Dependencias** (siempre a través del API Gateway): primero obtiene el
+        perfil con `GET /perfiles/{id}`, consulta las calificaciones recibidas
+        con `GET /calificaciones?paraPerfilId={id}` y obtiene las reservas del
+        usuario con `GET /reservas?usuarioId={id}`. Los listados se recorren
+        paginados hasta completar sus resultados.
 
         **Alcance requerido:** `perfiles:leer` (lo usan MID Rutas y MID Reservas).
       tags: [Puntaje]
@@ -111,7 +116,9 @@ paths:
                     type: number
                     minimum: 0
                     maximum: 5
-                    description: Promedio ponderado menos dos veces la tasa de cancelación.
+                    description: >-
+                      Promedio ponderado menos dos veces la tasa de cancelación,
+                      limitado al intervalo 0–5 y redondeado a 1 decimal.
                   insignia:
                     type: string
                     enum: [nuevo, confiable, en_observacion, regular]
@@ -159,7 +166,17 @@ paths:
                     viajesCompletados: 7
                     tasaCancelacion: 0.15
                     totalCalificaciones: 6
-        "400": { $ref: "#/components/responses/Error400" }            
+        "400":
+          description: El identificador de perfil no tiene el formato esperado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              example:
+                codigo: datos_invalidos
+                mensaje: Los datos enviados no son válidos
+                detalle:
+                  errores: [id: no tiene un formato válido]
         "401": { $ref: "#/components/responses/Error401" }
         "403": { $ref: "#/components/responses/Error403" }
         "405": { $ref: "#/components/responses/Error405" }
@@ -175,17 +192,33 @@ paths:
                 detalle: {}
         "503":
           description: |
-            Reservas no está disponible. No se devuelve un puntaje parcial,
-            porque sin la tasa de cancelación el puntaje y la insignia serían
-            incorrectos.
+            CRUD o Reservas no están disponibles, el gateway rechaza la
+            autenticación/alcance del MID al consumirlos, o la respuesta de un
+            vecino no tiene el formato esperado. No se devuelve un puntaje
+            parcial.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorComun"
-              example:
-                codigo: conexion_reservas
-                mensaje: No se pudo consultar el servicio de Reservas
-                detalle: {}
+              examples:
+                crud_no_disponible:
+                  summary: CRUD no disponible
+                  value:
+                    codigo: crud_no_disponible
+                    mensaje: El servicio de crud no está disponible
+                    detalle: { contexto: crud }
+                conexion_reservas:
+                  summary: Reservas no disponible
+                  value:
+                    codigo: conexion_reservas
+                    mensaje: "Fallo en verificación de existencia de reservas: "
+                    detalle: {}
+                alcance_insuficiente:
+                  summary: El token del MID no tiene el alcance requerido ante CRUD
+                  value:
+                    codigo: alcance_insuficiente
+                    mensaje: Nuestro token no tiene el alcance requerido
+                    detalle: { contexto: crud }
 
   /calificaciones/validadas:
     post:
@@ -196,14 +229,18 @@ paths:
         1. La reserva existe; si no, 404 `reserva_no_encontrada`.
         2. La reserva está `completada`; si no, 409 `reserva_no_completada`.
         3. Ambos perfiles participaron en la reserva; si no, 403 `no_participante`.
-        4. Si hay comentario, se modera con OpenAI Moderation API. Si es
-           inapropiado, 400 `comentario_no_permitido`. Si OpenAI falla, se aplica
-           el plan de degradación (`permitir` continúa marcado como degradado;
-           `503` responde 503 `moderacion_no_disponible`).
-        5. Se crea la calificación en el crud-api y se responde 201.
+        4. Si el comentario no está vacío, se recorta y se modera con OpenAI
+           Moderation API. Si es inapropiado, 400 `comentario_no_permitido`.
+           Si OpenAI falla, se aplica el plan de degradación (`permitir`
+           continúa con la creación, sin incluir un indicador de degradación
+           en la respuesta; `503` responde 503 `moderacion_no_disponible`).
+        5. Se crea la calificación en el crud-api y se responde 201 con el
+           recurso creado.
 
         Si Reservas no responde, 503: no se califica sin validar el viaje.
-        Nota: deId` y `paraId` son distintos; si no, 400 `autocalificacion_no_permitida`.
+        El CRUD también valida que existan los perfiles y que no se haya
+        calificado previamente la misma reserva por el mismo autor.
+        `deId` y `paraId` deben ser distintos; si no, 400 `auto_calificacion`.
         **Alcance requerido:** `calificaciones:escribir`.
       tags: [Calificaciones]
       security:
@@ -226,15 +263,15 @@ paths:
                   example: res-0001
                 deId:
                   type: string
-                  minLength: 5
-                  maxLength: 25
-                  pattern: '^usr-[0-9]{1,21}$'
+                  minLength: 1
+                  maxLength: 100
+                  pattern: '^[^\s\x00-\x1f\x7f]+$'
                   example: usr-12
                 paraId:
                   type: string
-                  minLength: 5
-                  maxLength: 25
-                  pattern: '^usr-[0-9]{1,21}$'
+                  minLength: 1
+                  maxLength: 100
+                  pattern: '^[^\s\x00-\x1f\x7f]+$'
                   example: usr-05
                 estrellas:
                   type: integer
@@ -253,7 +290,7 @@ paths:
               comentario: Viaje puntual y amable
       responses:
         "201":
-          description: Calificación creada
+          description: Calificación creada; los campos devueltos corresponden al recurso del CRUD
           content:
             application/json:
               schema:
@@ -288,7 +325,7 @@ paths:
                 estrellas: 4
                 comentario: Viaje puntual y amable
         "400":
-          description: JSON malformado, datos inválidos o comentario no permitido por la moderación
+          description: JSON malformado, datos inválidos, auto-calificación, perfil inexistente o comentario no permitido
           content:
             application/json:
               schema:
@@ -320,6 +357,12 @@ paths:
                     codigo: comentario_no_permitido
                     mensaje: El comentario no cumple las normas de la plataforma
                     detalle: {}
+                perfil_inexistente:
+                  summary: El CRUD no encuentra uno de los perfiles
+                  value:
+                    codigo: perfil_inexistente
+                    mensaje: Uno de los perfiles no existe
+                    detalle: { contexto: crud }
         "401": { $ref: "#/components/responses/Error401" }
         "405": { $ref: "#/components/responses/Error405" }
         "403":
@@ -345,31 +388,49 @@ paths:
                 mensaje: La reserva no existe
                 detalle: {}
         "409":
-          description: La reserva no está completada
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorComun"
-              example:
-                codigo: reserva_no_completada
-                mensaje: Solo se pueden calificar reservas completadas
-                detalle: {}
-        "503":
-          description: |
-            Reservas o el servicio de moderación no están disponibles (este
-            último solo si el plan de degradación es `503`). No se califica sin
-            validar.
+          description: La reserva no está completada o el autor ya calificó esta reserva
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorComun"
               examples:
-                conexion_reservas:
+                reserva_no_completada:
+                  summary: La reserva no está completada
+                  value:
+                    codigo: reserva_no_completada
+                    mensaje: Solo se puede calificar una reserva en estado completada
+                    detalle:
+                      reservaId: res-0001
+                      estadoActual: pendiente
+                calificacion_duplicada:
+                  summary: El autor ya calificó esta reserva
+                  value:
+                    codigo: calificacion_duplicada
+                    mensaje: Ese perfil ya calificó esta reserva
+                    detalle: { contexto: crud }
+        "503":
+          description: |
+            Reservas, CRUD o el servicio de moderación no están disponibles
+            (moderación solo si el plan de degradación es `503`), la
+            autenticación/alcance del MID ante un vecino falla, o un vecino
+            devuelve un formato inesperado. No se crea la calificación.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorComun"
+              examples:
+                reservas_no_disponible:
                   summary: Reservas caído
                   value:
-                    codigo: conexion_reservas
+                    codigo: reservas_no_disponible
                     mensaje: No se pudo consultar el servicio de Reservas
-                    detalle: {}
+                    detalle: { contexto: reservas }
+                conexion_crud:
+                  summary: CRUD no disponible al crear la calificación
+                  value:
+                    codigo: crud_no_disponible
+                    mensaje: El servicio de crud no está disponible
+                    detalle: { contexto: crud }
                 moderacion_no_disponible:
                   summary: Moderación caída con plan de degradación 503
                   value:
@@ -405,7 +466,7 @@ components:
         type: string
         minLength: 4
         maxLength: 25
-        pattern: "^usr-[0-9]+$"
+        pattern: "^usr-[0-9]{1,21}$"
         example: usr-01
 
   schemas:
@@ -441,7 +502,9 @@ components:
           type: number
           minimum: 0
           maximum: 5
-          description: Promedio ponderado menos dos veces la tasa de cancelación.
+          description: >-
+            Promedio ponderado menos dos veces la tasa de cancelación,
+            limitado al intervalo 0–5 y redondeado a 1 decimal.
           example: 3.4
         insignia:
           $ref: "#/components/schemas/Insignia"

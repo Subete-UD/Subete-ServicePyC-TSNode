@@ -86,7 +86,7 @@ export function tasaCancelacion(canceladas: number, total: number): number {
  *   se redondea a 1 decimal ya que no especifica
  */
 export function calcularPuntaje(promedio: number, tasa_canceladas: number): number {
-  let puntaje = promedio - (tasa_canceladas * 2)
+  const puntaje = Math.min(5, Math.max(0, promedio - tasa_canceladas * 2));
   return Number(puntaje.toFixed(1));
 }
 
