@@ -13,9 +13,9 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "lint:openapi": "npx --yes @stoplight/spectral-cli lint --ruleset ../../spectral-ruleset.yaml --fail-severity=error docs/openapi/openapi.yaml",
-    "lint:contrato": "spectral lint docs/openapi/openapi.yaml --ruleset docs/spectral.yaml",
-    "mock": "prism mock docs/openapi/openapi.yaml -p 4010"
+    "lint:openapi": "npx --yes @stoplight/spectral-cli lint --ruleset ../../spectral-ruleset.yaml --fail-severity=error docs/openapi/puntaje-y-calificaciones.yaml",
+    "lint:contrato": "spectral lint docs/openapi/puntaje-y-calificaciones.yaml --ruleset docs/spectral.yaml",
+    "mock": "prism mock docs/openapi/puntaje-y-calificaciones.yaml -p 4010"
   },
   "keywords": [
     "subete",
