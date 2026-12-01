@@ -17,15 +17,16 @@ Este repositorio contiene **dos servicios independientes**:
 2. [Qué va en cada parte](#2-qué-va-en-cada-parte)
 3. [Descripción de las APIs](#3-descripción-de-las-apis)
 4. [Lenguaje y framework](#4-lenguaje-y-framework)
-5. [Dependencias](#5-dependencias)
-6. [Variables de entorno](#6-variables-de-entorno)
-7. [Cómo ejecutar localmente](#7-cómo-ejecutar-localmente)
-8. [Cómo correr las pruebas](#8-cómo-correr-las-pruebas)
-9. [Flujo del pipeline (GitHub Actions)](#9-flujo-del-pipeline-github-actions)
-10. [Despliegue en Azure: ACR y Container Apps](#10-despliegue-en-azure-acr-y-container-apps)
-11. [Integración con el clúster Súbete](#11-integración-con-el-clúster-súbete)
-12. [Ficha del API de tercero](#12-ficha-del-api-de-tercero)
-13. [Integrantes](#13-integrantes)
+5. [Metodología de Trabajo](#5-metodología-de-trabajo)
+6. [Dependencias](#6-dependencias)
+7. [Variables de entorno](#7-variables-de-entorno)
+8. [Cómo ejecutar localmente](#8-cómo-ejecutar-localmente)
+9. [Cómo correr las pruebas](#9-cómo-correr-las-pruebas)
+10. [Flujo del pipeline (GitHub Actions)](#10-flujo-del-pipeline-github-actions)
+11. [Despliegue en Azure: ACR y Container Apps](#11-despliegue-en-azure-acr-y-container-apps)
+12. [Integración con el clúster Súbete](#12-integración-con-el-clúster-súbete)
+13. [Ficha del API de tercero](#13-ficha-del-api-de-tercero)
+14. [Integrantes](#14-integrantes)
 
 ---
 
@@ -44,35 +45,10 @@ Nos integramos con el resto del clúster Súbete mediante **contratos OpenAPI** 
 2. enruta según los contratos;
 3. agrega una **cabecera secreta** (`X-Gateway-Secret`) a cada petición reenviada — **nuestros servicios la exigen y rechazan con 401 cualquier llamada directa**, para que nadie use el servicio saltándose el gateway.
 
-```mermaid
-flowchart TB
-    CLI["Cliente / demostración"]
-    EXT["OpenAI Moderation<br/>(análisis de comentarios)"]
+<img width="1601" height="961" alt="DiagramaGrupoB" src="https://github.com/user-attachments/assets/362b07ec-4845-4801-8774-4a103a5700c7" />
 
-    subgraph CLUSTER["Clúster Súbete"]
-        GW{{"API Gateway<br/>tokens JWT + alcances<br/>cabecera secreta X-Gateway-Secret"}}
 
-        subgraph GB["Grupo B — Pasajeros y reputación"]
-            MID["mid-api (TypeScript + Express)<br/>GET /perfiles/{id}/puntaje<br/>POST /calificaciones/validadas"]
-            CRUD["crud-api (TypeScript + Express)<br/>/perfiles · /calificaciones"]
-            DB[("PostgreSQL<br/>propio del grupo")]
-            CRUD --> DB
-        end
 
-        subgraph GC["Grupo C — Reservas"]
-            RES["API Reservas"]
-        end
-    end
-
-    CLI -->|"token + peticiones"| GW
-    GW --> CRUD
-    GW --> MID
-    MID -->|"scope reservas:leer<br/>401 renueva y reintenta"| GW
-    GW --> RES
-    MID -->|"scope perfiles:leer/escribir<br/>(crud-api propio)"| GW
-    GW --> CRUD
-    MID -->|"timeout, reintentos, caché<br/>y plan de degradación"| EXT
-```
 
 Reglas transversales que cumplen ambos servicios:
 
@@ -188,7 +164,56 @@ Dentro del clúster Súbete, **al menos un grupo debe usar un lenguaje y un fram
 
 ---
 
-## 5. Dependencias
+## 5. Metodología de Trabajo
+
+Para organizar y planificar el desarrollo del proyecto, utilizamos Jira bajo la metodología ágil Scrumban, combinando la planificación por sprints con el seguimiento continuo del trabajo. El tablero permitió priorizar tareas, asignar responsabilidades y visualizar el avance del equipo, manteniendo la trazabilidad entre historias de usuario y entregables.
+
+<img width="1600" height="690" alt="image" src="https://github.com/user-attachments/assets/41060cdc-6e27-4241-a238-bd9ea74134c7" />
+**Visualización resumen de ambiente de trabajo en Jira**
+El trabajo se estructuró a partir de las historias de usuario y sus criterios de aceptación. En Jira se registraron las actividades necesarias para implementar y validar cada funcionalidad, por ejemplo:
+
+- Diseño e implementación del CRUD de perfiles y calificaciones.
+- Migraciones, modelos y persistencia de datos con PostgreSQL.
+- Desarrollo del puntaje de confianza y la insignia de cada perfil.
+- Validación de calificaciones contra Reservas y moderación de comentarios.
+- Contratos OpenAPI, pruebas automatizadas, integración continua y despliegue.
+
+
+
+Las tareas se asignaron a los integrantes según su responsabilidad. Jira permitió organizar el trabajo y mantener trazabilidad entre los requisitos, las actividades de desarrollo y las entregas realizadas.
+
+El tablero se dividió en las siguientes líneas de trabajo:
+
+- **[PS0TSNODE-10: Gestión de Perfiles](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-10)**. Incluye [P-HU1](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-6), que implementó el modelo de perfiles en PostgreSQL con Sequelize y el CRUD completo de perfiles.
+- **[PS0TSNODE-11: Gestión de Reputación](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-11)**. Comprende [P-HU2](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-7), la creación y consulta de calificaciones; [P-HU3](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-8), el puntaje ponderado e insignias; y [P-HU4](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-9), la validación de calificaciones contra Reservas.
+- **[PS0TSNODE-12: Documentación Técnica](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-12)**. Incluye los contratos OpenAPI CRUD y MID, sus correcciones derivadas de Schemathesis, el diagrama de arquitectura y el README del proyecto.
+- **[PS0TSNODE-32: IaaS](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-32)**. Abarca la base PostgreSQL, la configuración de Azure y los endpoints `/health`.
+- **[PS0TSNODE-33: Comunicación entre servicios](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-33)**. Incluye la configuración de las APIs con el API Gateway y la integración con una API de terceros.
+- **[PS0TSNODE-34: CI/CD](https://udistrital-team-pqywwkcn.atlassian.net/browse/PS0TSNODE-34)**. Contiene las pruebas unitarias de las APIs y la configuración del pipeline automatizado.
+
+<img width="1470" height="562" alt="image" src="https://github.com/user-attachments/assets/8effbe21-6d9c-436e-951b-15beff7a9dc5" />
+**Visualización cronograma**
+### Sprints
+
+#### Sprint 1 — Desarrollo principal
+
+**Periodo:** 19 al 26 de noviembre de 2026
+
+Se desarrollaron las funcionalidades principales de las API-CRUD y API-MID, incluyendo creación de perfiles, calificaciones y consulta de puntajes. Se completaron los contratos OpenAPI, las pruebas unitarias, la configuración de PostgreSQL, el endpoint `/health` y la integración con servicios externos. El sprint finalizó con 11 de 16 ítems completados (69%), dejando pendientes tareas de infraestructura, API Gateway, documentación y CI/CD.
+
+- [Resumen del Sprint 1](https://drive.google.com/file/d/1FqwVPa4nVFlpA94ttEdIeWLgA6aHtZt9/view?usp=drive_link)
+
+#### Sprint 2 — Infraestructura e integración
+
+**Periodo:** 26 de noviembre al 1 de diciembre de 2026
+
+Se completaron las tareas pendientes de infraestructura y documentación: configuración de Azure, integración de las APIs con el API Gateway, diagrama de arquitectura, README y pipeline CI/CD. El sprint cerró con 5 de 5 incidencias completadas (100%), dejando preparado el entorno para el despliegue y la integración del sistema.
+
+- [Resumen del Sprint 2]([docs/sprints/resumen-sprint-2.pdf](https://drive.google.com/file/d/1h2IWgKl_9v4p9bY_HeWeNn5djL5kuEy5/view?usp=drive_link))
+
+---
+
+## 6. Dependencias
 
 ### `services/crud-api`
 
@@ -220,7 +245,7 @@ El MID **no necesita un driver de base de datos**: solo consume APIs por HTTP. L
 
 ---
 
-## 6. Variables de entorno
+## 7. Variables de entorno
 
 Toda la configuración sale de variables de entorno: **no hay URLs ni secretos hardcodeados**. La plantilla completa —**sin secretos reales**— está en [`.env.example`](.env.example); cópiala a `.env` en la raíz (o dentro de cada servicio, que tiene prioridad) y rellénala.
 
@@ -248,7 +273,7 @@ En producción los valores se definen como **secretos y variables seguros** de l
 
 ---
 
-## 7. Cómo ejecutar localmente
+## 8. Cómo ejecutar localmente
 
 **Requisitos:** Node.js ≥ 22 y npm; PostgreSQL (solo para el `crud-api`); Docker (opcional).
 
@@ -294,7 +319,7 @@ docker run --env-file .env -p 3002:3002 subete-mid-api
 
 ---
 
-## 8. Cómo correr las pruebas
+## 9. Cómo correr las pruebas
 
 ```bash
 cd services/crud-api && npm test     # 5 pruebas (esqueleto)
@@ -320,7 +345,7 @@ Ambos pipelines las corren con `npm test` (runner nativo `node:test`, sin salir 
 
 ---
 
-## 9. Flujo del pipeline (GitHub Actions)
+## 10. Flujo del pipeline (GitHub Actions)
 
 **Todo el flujo se dispara exclusivamente por `pull_request` — ningún workflow usa el evento `push`.** La rama `main` está protegida: nadie hace push directo, todo entra por PR aprobado.
 
@@ -360,7 +385,7 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 
 ---
 
-## 10. Despliegue en Azure: ACR y Container Apps
+## 11. Despliegue en Azure: ACR y Container Apps
 
 El código corre en **Azure**, en la región **`mexicocentral`**, dentro del grupo de recursos **`rg-pipeline-subete-B`**. Cada pieza tiene un rol claro:
 
@@ -372,13 +397,13 @@ El código corre en **Azure**, en la región **`mexicocentral`**, dentro del gru
 | **Managed Identity** — `id-pipeline-subete-b` | Identidad de Azure con permisos que **tú otorgas** | El "pase" sin contraseñas: el pipeline la usa para **subir** imágenes al ACR (`AcrPush`) y Container Apps las **baja** (`AcrPull`). |
 | **PostgreSQL Flexible Server** (`pg-orduz-subete-b`) | Base de datos PostgreSQL gestionada | Base de datos propia del `crud-api`; corre las mismas migraciones Sequelize que en local. |
 
-### 10.1 ACR — Azure Container Registry
+### 11.1 ACR — Azure Container Registry
 
 El pipeline (`docker build`) produce una imagen por servicio y la **sube al ACR** con la etiqueta del SHA del commit. ACR es el intermediario: nadie despliega "de mi laptop a la nube", sino **de mi laptop → ACR → Container Apps**. Así siempre se ejecuta exactamente la imagen que pasó las pruebas.
 
 Registro en el pipeline: `az acr login --name acrorduzsubete`, autenticado con la identidad administrada (no con usuario/contraseña).
 
-### 10.2 Container Apps — dónde corre el código
+### 11.2 Container Apps — dónde corre el código
 
 Dos aplicaciones, una por servicio:
 
@@ -398,7 +423,7 @@ Cada app:
 
 > ⚠️ Este entorno es de tipo **Express**, que **no** admite identidad de *sistema* para el registro (`ExpressRegistrySystemIdentityNotSupported`); sí admite identidad de *usuario*, que es la que usamos.
 
-### 10.3 Identidad administrada — cómo se conectan sin contraseñas
+### 11.3 Identidad administrada — cómo se conectan sin contraseñas
 
 La identidad `id-pipeline-subete-b` se usa en dos sitios:
 
@@ -407,7 +432,7 @@ La identidad `id-pipeline-subete-b` se usa en dos sitios:
 
 Ventaja: **no existe ninguna contraseña de Azure en el repo ni en GitHub.** Los permisos se otorgan por rol y se pueden revocar en un minuto.
 
-### 10.4 Cómo llega una imagen a producción
+### 11.4 Cómo llega una imagen a producción
 
 ```mermaid
 flowchart LR
@@ -421,7 +446,7 @@ flowchart LR
 
 Hasta que un PR se fusione en `main`, las apps corren la imagen `placeholder` (por eso `/health` aún no responde 200): sirve para validar que la infraestructura —ACR, identidad y Container Apps— ya funciona.
 
-### 10.5 Variables y secretos en Azure
+### 11.5 Variables y secretos en Azure
 
 | App | Secreto (minúsculas) | Variable de entorno asociada |
 | --- | --- | --- |
@@ -434,7 +459,7 @@ Los nombres de **secreto** en Container Apps deben ir en **minúsculas** y guion
 
 ---
 
-## 11. Integración con el clúster Súbete
+## 12. Integración con el clúster Súbete
 
 | Tema | Acuerdo |
 | --- | --- |
@@ -453,7 +478,7 @@ Los nombres de **secreto** en Container Apps deben ir en **minúsculas** y guion
 
 ---
 
-## 12. Ficha del API de tercero
+## 13. Ficha del API de tercero
 
 **API elegida: OpenAI Moderation API** — analiza el texto de los comentarios de las calificaciones para detectar contenido ofensivo, sexual, de odio, autolesiones, etc.
 
@@ -475,7 +500,7 @@ Los nombres de **secreto** en Container Apps deben ir en **minúsculas** y guion
 
 ---
 
-## 13. Integrantes
+## 14. Integrantes
 
 | Integrante | Código|
 | --- | --- |
