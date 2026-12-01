@@ -43,7 +43,7 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar dependencias de Node
-        run: npm ci
+        run: npm ci --include=dev
 
       - name: Compilar servicio
         run: npm run build
