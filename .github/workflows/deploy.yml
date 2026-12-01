@@ -1,11 +1,10 @@
 # Pipeline de despliegue — SOLO por pull_request (nunca por push).
 # Corre cuando un PR se cierra FUSIONADO a main (pull_request.closed + merged).
-#   1. publica la imagen en el registro (ACR)
-#   2. despliega en la plataforma elegida con sus variables y secretos
+#   1. publica la imagen en el registro (ACR) usando OIDC (Managed Identity)
+#   2. despliega en Azure Container Apps con sus variables y secretos
 #   3. prueba de humo: verifica que /health responda 200
 # Si algo falla, queda registrado en el PR y se corrige con un nuevo PR.
 name: Deploy — imagen, despliegue y prueba de humo
-
 on:
   pull_request:
     types: [closed]
@@ -16,28 +15,37 @@ jobs:
     # Solo cuando el PR fue FUSIONADO a main (no por cerrarlo sin fusionar).
     if: github.event.pull_request.merged == true && github.base_ref == 'main'
     runs-on: ubuntu-latest
-    # "produccion" es un environment de GitHub con los secretos protegidos.
+    # "produccion" es un environment de GitHub con los secretos/variables protegidos.
     environment: produccion
+    permissions:
+      id-token: write      # obligatorio para OIDC (Workload Identity Federation)
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         servicio: [crud-api, mid-api]
     env:
-      # Variables (Settings → Variables) definidas por el equipo:
+      # Variables (Settings → Variables → Environment "produccion"):
       # ACR_LOGIN_SERVER, AZURE_RESOURCE_GROUP, ACA_CRUD_API / ACA_MID_API,
-      # CRUD_API_URL (URL estable del crud-api), MID_API_URL (del mid-api).
+      # CRUD_API_URL (URL estable del crud-api), MID_API_URL (del mid-api),
+      # AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID.
       ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
       AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       NOMBRE_APP: ${{ matrix.servicio == 'crud-api' && vars.ACA_CRUD_API || vars.ACA_MID_API }}
       SMOKE_URL: ${{ matrix.servicio == 'crud-api' && vars.CRUD_API_URL || vars.MID_API_URL }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Login en Azure
+      - name: Login en Azure (OIDC / Managed Identity)
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
       - name: Login en el registro de imágenes (ACR)
         run: az acr login --name "${ACR_LOGIN_SERVER%%.*}"
@@ -48,10 +56,11 @@ jobs:
           docker push "${ACR_LOGIN_SERVER}/subete-${{ matrix.servicio }}:${GITHUB_SHA}"
 
       - name: Despliegue de la revisión nueva
-        # Azure Container Apps: apunta la revisión a la imagen recién publicada.
-        # (Si el grupo elige App Service u otro, se reemplaza este paso.)
+        # 'az containerapp update --image' crea una revisión nueva y está disponible
+        # en todas las versiones de la CLI (a diferencia de 'revision set-image',
+        # que no existe en la CLI preinstalada en los runners de GitHub).
         run: |
-          az containerapp revision set-image \
+          az containerapp update \
             --name "${NOMBRE_APP}" \
             --resource-group "${AZURE_RESOURCE_GROUP}" \
             --image "${ACR_LOGIN_SERVER}/subete-${{ matrix.servicio }}:${GITHUB_SHA}"

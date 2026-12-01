@@ -22,9 +22,10 @@ Este repositorio contiene **dos servicios independientes**:
 7. [Cómo ejecutar localmente](#7-cómo-ejecutar-localmente)
 8. [Cómo correr las pruebas](#8-cómo-correr-las-pruebas)
 9. [Flujo del pipeline (GitHub Actions)](#9-flujo-del-pipeline-github-actions)
-10. [Integración con el clúster Súbete](#10-integración-con-el-clúster-súbete)
-11. [Ficha del API de tercero](#11-ficha-del-api-de-tercero)
-12. [Integrantes](#12Integrantes)
+10. [Despliegue en Azure: ACR y Container Apps](#10-despliegue-en-azure-acr-y-container-apps)
+11. [Integración con el clúster Súbete](#11-integración-con-el-clúster-súbete)
+12. [Ficha del API de tercero](#12-ficha-del-api-de-tercero)
+13. [Integrantes](#13-integrantes)
 
 ---
 
@@ -346,22 +347,100 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 
 | Nombre | Tipo | Para qué |
 | --- | --- | --- |
-| `AZURE_CREDENTIALS` | secreto | Login de `azure/login` con un service principal |
+| `AZURE_CLIENT_ID` | variable | Client ID de la identidad administrada que usa el pipeline (login OIDC) |
+| `AZURE_TENANT_ID` | variable | Tenant de Azure AD donde vive esa identidad |
+| `AZURE_SUBSCRIPTION_ID` | variable | Suscripción donde están los recursos |
 | `ACR_LOGIN_SERVER` | variable | Dirección del registro de imágenes |
 | `AZURE_RESOURCE_GROUP` | variable | Grupo de recursos de Azure |
 | `ACA_CRUD_API` / `ACA_MID_API` | variable | Nombre de cada servicio desplegado |
 | `CRUD_API_URL` / `MID_API_URL` | variable | URL estable de cada servicio para la prueba de humo |
 
+> **No hay secretos de credenciales.** El login usa **OIDC (Workload Identity Federation)**: el workflow pide un token de corta duración a Azure AD con `id-token: write`. No existe ningún `AZURE_CREDENTIALS` ni service principal que rotar.
+
 
 ---
 
-## 10. Integración con el clúster Súbete
+## 10. Despliegue en Azure: ACR y Container Apps
+
+El código corre en **Azure**, en la región **`mexicocentral`**, dentro del grupo de recursos **`rg-pipeline-subete-B`**. Cada pieza tiene un rol claro:
+
+| Recurso de Azure | Qué es | Qué hace aquí |
+| --- | --- | --- |
+| **ACR** — Azure Container Registry (`acrorduzsubete`) | Almacén **privado** de imágenes Docker | Guarda las imágenes que construye el pipeline. Es el "origen" del que Container Apps baja el código a ejecutar. |
+| **Container Apps** — `crud-api`, `mid-api` | Motor que **ejecuta contenedores** en la nube | Cada servicio vive en su propia app: recibe la imagen del ACR, la levanta, la expone por HTTPS y escala. |
+| **Container Apps Environment** — `cae-subete-b` | Entorno compartido | Sostiene ambas apps: fija la región, agrupa logs y les da el dominio `*.azurecontainerapps.io`. |
+| **Managed Identity** — `id-pipeline-subete-b` | Identidad de Azure con permisos que **tú otorgas** | El "pase" sin contraseñas: el pipeline la usa para **subir** imágenes al ACR (`AcrPush`) y Container Apps las **baja** (`AcrPull`). |
+| **PostgreSQL Flexible Server** (`pg-orduz-subete-b`) | Base de datos PostgreSQL gestionada | Base de datos propia del `crud-api`; corre las mismas migraciones Sequelize que en local. |
+
+### 10.1 ACR — Azure Container Registry
+
+El pipeline (`docker build`) produce una imagen por servicio y la **sube al ACR** con la etiqueta del SHA del commit. ACR es el intermediario: nadie despliega "de mi laptop a la nube", sino **de mi laptop → ACR → Container Apps**. Así siempre se ejecuta exactamente la imagen que pasó las pruebas.
+
+Registro en el pipeline: `az acr login --name acrorduzsubete`, autenticado con la identidad administrada (no con usuario/contraseña).
+
+### 10.2 Container Apps — dónde corre el código
+
+Dos aplicaciones, una por servicio:
+
+| App | Servicio | Puerto | URL |
+| --- | --- | --- | --- |
+| `crud-api` | `services/crud-api` | `3001` | https://crud-api.agreeablegrass-fbaae12e.mexicocentral.azurecontainerapps.io |
+| `mid-api` | `services/mid-api` | `3002` | https://mid-api.agreeablegrass-fbaae12e.mexicocentral.azurecontainerapps.io |
+
+Cada app:
+
+- **baja la imagen del ACR** con su identidad administrada (sin `ACR_USERNAME`/`ACR_PASSWORD`);
+- **expone el puerto** de su servicio por HTTPS (ingress externo);
+- **escala** entre 1 y N réplicas y **crea una nueva revisión** con cada despliegue (así se puede volver atrás);
+- tiene un **sondeo de estado** contra `GET /health`, que el pipeline usa como prueba de humo.
+
+**Autenticación del registro:** cada app tiene configurado el registro `acrorduzsubete.azurecr.io` apuntando a la identidad `id-pipeline-subete-b` (Aplicación → Contenedores → Origen: Azure Container Registry → Autenticación: Identidad administrada).
+
+> ⚠️ Este entorno es de tipo **Express**, que **no** admite identidad de *sistema* para el registro (`ExpressRegistrySystemIdentityNotSupported`); sí admite identidad de *usuario*, que es la que usamos.
+
+### 10.3 Identidad administrada — cómo se conectan sin contraseñas
+
+La identidad `id-pipeline-subete-b` se usa en dos sitios:
+
+1. **GitHub Actions → ACR:** el pipeline obtiene un token de corta duración vía **OIDC** (`azure/login@v2`) y con él sube imágenes (`AcrPush`).
+2. **Container Apps → ACR:** al desplegar, la app baja su imagen con la misma identidad (`AcrPull`).
+
+Ventaja: **no existe ninguna contraseña de Azure en el repo ni en GitHub.** Los permisos se otorgan por rol y se pueden revocar en un minuto.
+
+### 10.4 Cómo llega una imagen a producción
+
+```mermaid
+flowchart LR
+    A[PR aprobado y fusionado en main] --> B[deploy.yml]
+    B --> C[docker build de cada servicio]
+    C --> D[Push al ACR<br/>acrorduzsubete]
+    D --> E[Container Apps<br/>crea una nueva revisión]
+    E --> F[Prueba de humo<br/>GET /health == 200]
+    F --> G[✅ Despliegue listo]
+```
+
+Hasta que un PR se fusione en `main`, las apps corren la imagen `placeholder` (por eso `/health` aún no responde 200): sirve para validar que la infraestructura —ACR, identidad y Container Apps— ya funciona.
+
+### 10.5 Variables y secretos en Azure
+
+| App | Secreto (minúsculas) | Variable de entorno asociada |
+| --- | --- | --- |
+| `crud-api` | `database-url` | `DATABASE_URL` |
+| `crud-api` | `gateway-secret` | `GATEWAY_SECRET` |
+| `mid-api` | `gateway-secret` | `GATEWAY_SECRET` |
+| `mid-api` | `gateway-client-secret` | `GATEWAY_CLIENT_SECRET` |
+
+Los nombres de **secreto** en Container Apps deben ir en **minúsculas** y guiones; las **variables de entorno** sí van en mayúsculas y se enlazan con `NOMBRE_VAR=secretref:nombre-secreto`.
+
+---
+
+## 11. Integración con el clúster Súbete
 
 | Tema | Acuerdo |
 | --- | --- |
 | Entrada única | Todo pasa por el gateway; nuestros servicios rechazan con `401 cabecera_gateway_invalida` las llamadas sin la cabecera `X-Gateway-Secret` |
 | Tokens | Client Credentials → JWT corto con alcances; ante **401** renovamos y reintentamos **una** vez; **403** no se reintenta |
-| Alcances que usamos | `perfiles:leer` (perfiles, puntajes y calificaciones), `reservas:leer` (historial) y `perfiles:escribir` para `POST /calificaciones` **(a confirmar con el líder del gateway)** |
+| Alcances que usamos | `perfiles:leer` (perfiles, puntajes y calificaciones), `reservas:leer` (historial) y **`calificaciones:escribir`** para `POST /calificaciones`. Este último es nuevo: los 4 alcances del clúster solo cubren las integraciones entre grupos y ninguno permite crear calificaciones (las crea nuestro propio MID a través del gateway) |
 | Errores | Formato común `{ codigo, mensaje, detalle }` en todos los servicios; tabla de traducción en la descripción del OpenAPI del MID |
 | Geografía | No manejamos puntos geográficos; si surge, el orden acordado es `[longitud, latitud]` (GeoJSON) |
 
@@ -370,11 +449,11 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 1. Enrutar además el prefijo **`/calificaciones`** hacia el Grupo B.
 2. Rutas específicas con prioridad sobre el prefijo: `GET /perfiles/{id}/puntaje` y `POST /calificaciones/validadas` → **mid-api**; el resto de `/perfiles` y `/calificaciones` → **crud-api**.
 3. Emitir las credenciales del MID y confirmar el formato exacto de `POST /token`.
-4. Confirmar el alcance `perfiles:escribir` para crear calificaciones desde el MID.
+4. Registrar el alcance nuevo `calificaciones:escribir` y dárselo a la credencial del MID (junto con `perfiles:leer` y `reservas:leer`).
 
 ---
 
-## 11. Ficha del API de tercero
+## 12. Ficha del API de tercero
 
 **API elegida: OpenAI Moderation API** — analiza el texto de los comentarios de las calificaciones para detectar contenido ofensivo, sexual, de odio, autolesiones, etc.
 
@@ -396,7 +475,7 @@ Se activa solo con `pull_request.closed` **y** `merged == true` contra `main`:
 
 ---
 
-## 12. Integrantes
+## 13. Integrantes
 
 | Integrante | Código|
 | --- | --- |
