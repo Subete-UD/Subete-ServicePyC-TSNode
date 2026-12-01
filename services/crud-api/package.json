@@ -16,7 +16,7 @@
     "db:migrar": "tsx src/db/migrate.ts",
     "db:revertir": "tsx src/db/migrate.ts revertir",
     "db:migrar:prod": "node dist/db/migrate.js",
-    "lint:openapi": "npx --yes @stoplight/spectral-cli lint --ruleset ../../spectral-ruleset.yaml --fail-severity=error docs/openapi/openapi.yaml"
+    "lint:openapi": "npx --yes @stoplight/spectral-cli lint --ruleset ../../spectral-ruleset.yaml --fail-severity=error docs/openapi/perfiles-y-calificaciones.yaml"
   },
   "keywords": [
     "subete",
