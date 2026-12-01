@@ -1,4 +1,9 @@
-import { Calificacion as CalificacionModelo } from '../../db/models/index.js';
+import { Transaction } from 'sequelize';
+import {
+  Calificacion as CalificacionModelo,
+  Perfil as PerfilModelo,
+  sequelize,
+} from '../../db/models/index.js';
 import { AppError } from '../../middleware/errores.js';
 import {
   esErrorPg,
@@ -69,22 +74,50 @@ export async function listarCalificaciones(
 }
 
 /**
- * P-HU2: POST /calificaciones. Las reglas las garantiza la base:
- *   - perfiles inexistentes → 400 `perfil_inexistente` (llave foránea)
+ * P-HU2: POST /calificaciones.
+ *   - perfil inexistente o desactivado → 400 `perfil_inexistente`
+ *     (un perfil dado de baja se trata como inexistente, igual que en
+ *     GET/PUT/DELETE /perfiles/{id})
  *   - misma reserva y mismo autor → 409 `calificacion_duplicada` (UNIQUE)
  *   - auto-calificación → 400 `auto_calificacion` (CHECK; el schema ya lo filtra)
+ *
+ * La verificación de los perfiles y el INSERT van en la misma transacción,
+ * con los perfiles bloqueados (FOR SHARE): nadie puede desactivarlos entre
+ * la verificación y el guardado.
  */
 export async function crearCalificacion(entrada: CalificacionEntrada): Promise<Calificacion> {
   try {
-    const calificacion = await CalificacionModelo.create({
-      reservaId: entrada.reservaId,
-      dePerfilId: entrada.dePerfilId,
-      paraPerfilId: entrada.paraPerfilId,
-      estrellas: entrada.estrellas,
-      comentario: entrada.comentario ?? null,
+    const calificacion = await sequelize.transaction(async (transaction) => {
+      const activos = await PerfilModelo.findAll({
+        attributes: ['id'],
+        where: { id: [entrada.dePerfilId, entrada.paraPerfilId], activo: true },
+        lock: Transaction.LOCK.SHARE,
+        transaction,
+      });
+      const idsActivos = new Set(activos.map((p) => p.id));
+      for (const campo of ['dePerfilId', 'paraPerfilId'] as const) {
+        if (!idsActivos.has(entrada[campo])) {
+          throw new AppError(400, 'perfil_inexistente', 'Uno de los perfiles no existe o está desactivado', {
+            campo,
+            id: entrada[campo],
+          });
+        }
+      }
+
+      return CalificacionModelo.create(
+        {
+          reservaId: entrada.reservaId,
+          dePerfilId: entrada.dePerfilId,
+          paraPerfilId: entrada.paraPerfilId,
+          estrellas: entrada.estrellas,
+          comentario: entrada.comentario ?? null,
+        },
+        { transaction },
+      );
     });
     return aVista(calificacion);
   } catch (err) {
+    if (err instanceof AppError) throw err;
     if (esErrorPg(err, PG_UNICIDAD, 'calificaciones_reserva_autor_unica')) {
       throw new AppError(409, 'calificacion_duplicada', 'Ese perfil ya calificó esta reserva', {
         reservaId: entrada.reservaId,

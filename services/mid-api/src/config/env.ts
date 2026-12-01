@@ -50,7 +50,7 @@ export const config = {
   /** Alcances que el gateway valida en nuestro token. */
   scopes: {
     leer: process.env['SCOPE_LEER'] ?? 'perfiles:leer',
-    escribir: process.env['SCOPE_ESCRIBIR'] ?? 'perfiles:escribir',
+    escribir: process.env['SCOPE_ESCRIBIR'] ?? 'calificaciones:escribir',
     reservas: process.env['SCOPE_RESERVAS'] ?? 'reservas:leer',
   },
 
