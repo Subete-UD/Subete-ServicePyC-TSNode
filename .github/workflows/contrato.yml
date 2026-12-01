@@ -75,7 +75,7 @@ jobs:
             exit 1
           fi
 
-          schemathesis run docs/openapi/openapi.yaml \
+          schemathesis run docs/openapi/puntaje-y-calificaciones.yaml \
             --url http://127.0.0.1:3002 \
             -H "X-Gateway-Secret: ${GATEWAY_SECRET}" \
             --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance
