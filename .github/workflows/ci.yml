@@ -107,8 +107,8 @@ jobs:
           npx --yes @stoplight/spectral-cli lint
           --ruleset spectral-ruleset.yaml
           --fail-severity=error
-          services/crud-api/docs/openapi/openapi.yaml
-          services/mid-api/docs/openapi/openapi.yaml
+          services/crud-api/docs/openapi/perfiles-y-calificaciones.yaml
+          services/mid-api/docs/openapi/puntaje-y-calificaciones.yaml
 
   build-imagen:
     name: "${{ matrix.servicio }} — build de imagen Docker"

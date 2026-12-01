@@ -49,7 +49,7 @@ async function cargarDocumentacion() {
     import('yaml'),
   ]);
   const contrato = YAML.parse(
-    readFileSync(new URL('../docs/openapi/openapi.yaml', import.meta.url), 'utf8'),
+    readFileSync(new URL('../docs/openapi/puntaje-y-calificaciones.yaml', import.meta.url), 'utf8'),
   );
   const rutasPermitidas = new Set<string>(rutasDocumentadas);
   const paths = Object.fromEntries(
