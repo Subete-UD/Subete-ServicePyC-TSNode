@@ -75,10 +75,15 @@ export async function calcularPuntajePerfil(
     viajes_completados = reservas.filter(reserva => reserva.estado == 'completada').length;
     viajes_totales = reservas.length;
   } catch (error) {
+    // Se conserva la causa original: antes el `mensaje` quedaba vacío y era
+    // imposible saber si fue red, validación (400) o formato de respuesta.
+    const causa = error instanceof Error ? error.message : String(error);
     throw new AppError(
       503,
       'conexion_reservas',
-      'Fallo en verificación de existencia de reservas: ');
+      `Fallo al consultar las reservas del perfil ${idPerfil}: ${causa}`,
+      error instanceof AppError ? { causa: error.codigo } : {},
+    );
   }
   promedio = promedioPonderado(calificaciones, fecha_hoy);
   tasa_cancelacion = tasaCancelacion(viajes_cancelados, viajes_totales);

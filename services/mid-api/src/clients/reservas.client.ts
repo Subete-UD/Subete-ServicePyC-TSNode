@@ -76,23 +76,35 @@ interface ListadoReservas {
   porPagina: number;
 }
 
+/**
+ * El CRUD de Reservas pagina con `{data, pagination}` (contrato `reservas-crud`):
+ * `{ "data": [...], "pagination": { "page", "limit", "total", "totalPages" } }`.
+ * Aquí se traduce a la vista interna `ListadoReservas`; cualquier otra forma se
+ * rechaza para que el caller responda `reservas_no_disponible`.
+ */
 function normalizarListadoReservas(bruto: unknown): ListadoReservas | null {
   if (typeof bruto !== 'object' || bruto === null) {
     return null;
   }
-  const b = bruto as Record<string, unknown>;
-  const { datos, total, pagina, porPagina } = b;
+  const raiz = bruto as Record<string, unknown>;
+  const datos = raiz.data;
+  const paginacion = raiz.pagination;
+  if (typeof paginacion !== 'object' || paginacion === null) {
+    return null;
+  }
+  const p = paginacion as Record<string, unknown>;
+  const { page, limit, total } = p;
   if (
     !Array.isArray(datos) ||
     typeof total !== 'number' ||
     !Number.isInteger(total) ||
     total < 0 ||
-    typeof pagina !== 'number' ||
-    !Number.isInteger(pagina) ||
-    pagina < 1 ||
-    typeof porPagina !== 'number' ||
-    !Number.isInteger(porPagina) ||
-    porPagina < 1
+    typeof page !== 'number' ||
+    !Number.isInteger(page) ||
+    page < 1 ||
+    typeof limit !== 'number' ||
+    !Number.isInteger(limit) ||
+    limit < 1
   ) {
     return null;
   }
@@ -105,7 +117,7 @@ function normalizarListadoReservas(bruto: unknown): ListadoReservas | null {
     }
     reservas.push(reserva);
   }
-  return { datos: reservas, total, pagina, porPagina };
+  return { datos: reservas, total, pagina: page, porPagina: limit };
 }
 
 /**
@@ -138,10 +150,12 @@ export function crearClienteReservas(opciones: OpcionesClienteReservas): Cliente
       let totalPaginas = 1;
 
       for (let pagina = 1; pagina <= totalPaginas; pagina += 1) {
+        // El contrato `reservas-crud` usa `page`/`limit` (`.strict()` → 400 si
+        // llegan parámetros desconocidos como `pagina`/`porPagina`).
         const parametros = new URLSearchParams({
           usuarioId,
-          pagina: String(pagina),
-          porPagina: String(POR_PAGINA_RESERVAS),
+          page: String(pagina),
+          limit: String(POR_PAGINA_RESERVAS),
         });
         const respuesta = await peticion(`${urlBase}/reservas?${parametros}`);
         asegurarExito(respuesta, 'reservas');

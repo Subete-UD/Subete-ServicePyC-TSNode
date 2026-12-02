@@ -25,11 +25,11 @@ test('listarPorUsuario filtra por usuario, pagina y normaliza reservas', async (
   const fetchFn: typeof fetch = async (input) => {
     const url = new URL(String(input));
     assert.equal(url.searchParams.get('usuarioId'), 'usr-05');
-    assert.equal(url.searchParams.get('porPagina'), '100');
-    const pagina = Number(url.searchParams.get('pagina'));
-    paginasSolicitadas.push(pagina);
-    const datos =
-      pagina === 1
+    assert.equal(url.searchParams.get('limit'), '100');
+    const page = Number(url.searchParams.get('page'));
+    paginasSolicitadas.push(page);
+    const data =
+      page === 1
         ? Array.from({ length: 100 }, (_, indice) => ({
             id: `res-${indice + 1}`,
             estado: 'completada',
@@ -43,7 +43,7 @@ test('listarPorUsuario filtra por usuario, pagina y normaliza reservas', async (
             pasajeroId: 'usr-05',
           }];
     return new Response(
-      JSON.stringify({ datos, total: 101, pagina, porPagina: 100 }),
+      JSON.stringify({ data, pagination: { page, limit: 100, total: 101, totalPages: 2 } }),
       { status: 200, headers: { 'content-type': 'application/json' } },
     );
   };
@@ -72,7 +72,7 @@ test('listarPorUsuario devuelve una lista vacía cuando no hay reservas', async 
   const fetchFn: typeof fetch = async () => {
     llamadas += 1;
     return new Response(
-      JSON.stringify({ datos: [], total: 0, pagina: 1, porPagina: 100 }),
+      JSON.stringify({ data: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } }),
       { status: 200, headers: { 'content-type': 'application/json' } },
     );
   };
@@ -82,6 +82,42 @@ test('listarPorUsuario devuelve una lista vacía cuando no hay reservas', async 
 
   assert.deepEqual(reservas, []);
   assert.equal(llamadas, 1);
+});
+
+test('listarPorUsuario: cuerpo fuera de contrato → 503 reservas_no_disponible', async () => {
+  const fetchFn: typeof fetch = async () =>
+    new Response(
+      // Forma que NO es la del contrato: debe rechazarse, no leerse a ciegas.
+      JSON.stringify({ datos: [], total: 0, pagina: 1, porPagina: 100 }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  const cliente = crearClienteReservas(opts(fetchFn));
+  try {
+    await cliente.listarPorUsuario('usr-05');
+    assert.fail('debía lanzar');
+  } catch (err) {
+    assert.ok(err instanceof AppError);
+    assert.equal(err.status, 503);
+    assert.equal(err.codigo, 'reservas_no_disponible');
+  }
+});
+
+test('listarPorUsuario: 400 del validador (parámetros desconocidos) → se propaga como negocio', async () => {
+  const fetchFn: typeof fetch = async () =>
+    new Response(JSON.stringify({ codigo: 'parametros_desconocidos', mensaje: 'x', detalle: {} }), {
+      status: 400,
+      headers: { 'content-type': 'application/json' },
+    });
+  const cliente = crearClienteReservas(opts(fetchFn));
+  try {
+    await cliente.listarPorUsuario('usr-05');
+    assert.fail('debía lanzar');
+  } catch (err) {
+    assert.ok(err instanceof AppError);
+    assert.equal(err.status, 400);
+    assert.equal(err.codigo, 'parametros_desconocidos');
+    assert.equal(err.detalle.contexto, 'reservas');
+  }
 });
 
 test('obtener normaliza snake_case incluyendo conductor_id', async () => {
