@@ -51,7 +51,32 @@ test('calcularPuntajePerfil: Reservas no disponible → 503 conexion_reservas', 
     (error: unknown) =>
       error instanceof AppError &&
       error.status === 503 &&
-      error.codigo === 'conexion_reservas',
+      error.codigo === 'conexion_reservas' &&
+      // La causa original debe llegar al cliente (antes el mensaje salía vacío).
+      error.message.includes('servicio no disponible') &&
+      error.message.includes('usr-05'),
+  );
+});
+
+test('calcularPuntajePerfil: conserva el código de la causa en detalle', async () => {
+  const dependencias = crearDependencias({
+    reservas: {
+      listarPorUsuario: async () => {
+        throw new AppError(400, 'parametros_desconocidos', 'pagina no es un parámetro válido', {
+          contexto: 'reservas',
+        });
+      },
+    },
+  });
+
+  await assert.rejects(
+    calcularPuntajePerfil('usr-05', dependencias),
+    (error: unknown) =>
+      error instanceof AppError &&
+      error.status === 503 &&
+      error.codigo === 'conexion_reservas' &&
+      error.message.includes('pagina no es un parámetro válido') &&
+      error.detalle.causa === 'parametros_desconocidos',
   );
 });
 
