@@ -502,11 +502,11 @@ Los nombres de **secreto** en Container Apps deben ir en **minúsculas** y guion
 
 ## 14. Integrantes
 
-| Integrante | Código|
-| --- | --- |
-| Esteban Alexander Bautista Solano | 20221020089 |
-| Juan David Mayorga Vega | 20211020137 |
-| Juan David Orduz Sastoque | 20221020096 |
+| Integrante | Usuario de GitHub | Responsabilidad |
+| --- | --- | --- |
+| Esteban Alexander Bautista Solano | [@EstebanBautista24](https://github.com/EstebanBautista24) | **Capa de datos, CRUD base y contrato OpenAPI del CRUD**<br><br>• Diseñar esquema PostgreSQL (perfiles, calificaciones), migraciones y semilla de 12 perfiles + calificaciones coherentes con el clúster.<br>• Implementar CRUD de perfiles (GET, POST, GET /{id}, PUT /{id}, DELETE) con filtros, paginación y códigos 200/201/204/400/404/409.<br>• Implementar CRUD de calificaciones (GET, POST) con validaciones de rango (1–5), no auto-calificación y unicidad por reserva.<br>• Redactar el contrato OpenAPI del CRUD y pruebas unitarias del CRUD + validaciones. |
+| Juan David Mayorga Vega | [@JMorvid-05](https://github.com/JMorvid-05) | **MID de puntaje de confianza y cliente/resiliencia hacia Reservas**<br><br>• Implementar GET /perfiles/{id}/puntaje: promedio ponderado (peso doble últimos 30 días), cálculo de tasa de cancelación (canceladas / total), fórmula de puntaje (0–5) y asignación de insignias (nuevo, confiable, en_observacion, regular).<br>• Construir el cliente HTTP hacia Reservas (GET /reservas..., GET /reservas/{id}) con gestión de token (reservas:leer), renovación ante 401 (1 reintento), manejo de 403/404/503, timeouts y reintentos limitados.<br>• Redactar la parte de puntaje/errores en el OpenAPI del MID y pruebas unitarias de ponderación, insignias y fallos de Reservas. |
+| Juan David Orduz Sastoque | [@J-Orduz](https://github.com/J-Orduz) | **MID de calificación validada, API de tercero y middleware de seguridad**<br><br>• Implementar POST /calificaciones/validadas: consulta de reserva en Reservas, validación de estado completada (409 reserva_no_completada), validación de participantes (403 no_participante) y creación de calificación.<br>• Integrar el API de tercero elegido: cliente con timeout, reintentos limitados, caché, plan de degradación declarado en OpenAPI, traducción a formato de error común y mocks en pruebas.<br>• Implementar el middleware de validación de cabecera secreta del gateway, /health y estandarización del formato de error { codigo, mensaje, detalle }; completar OpenAPI del MID y pruebas unitarias correspondientes. |
 
 
 ---
