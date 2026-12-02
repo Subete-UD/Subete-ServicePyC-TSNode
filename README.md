@@ -209,7 +209,7 @@ Se desarrollaron las funcionalidades principales de las API-CRUD y API-MID, incl
 
 Se completaron las tareas pendientes de infraestructura y documentación: configuración de Azure, integración de las APIs con el API Gateway, diagrama de arquitectura, README y pipeline CI/CD. El sprint cerró con 5 de 5 incidencias completadas (100%), dejando preparado el entorno para el despliegue y la integración del sistema.
 
-- [Resumen del Sprint 2]([docs/sprints/resumen-sprint-2.pdf](https://drive.google.com/file/d/1h2IWgKl_9v4p9bY_HeWeNn5djL5kuEy5/view?usp=drive_link))
+- [Resumen del Sprint 2](https://drive.google.com/file/d/1h2IWgKl_9v4p9bY_HeWeNn5djL5kuEy5/view?usp=drive_link)
 
 ---
 
