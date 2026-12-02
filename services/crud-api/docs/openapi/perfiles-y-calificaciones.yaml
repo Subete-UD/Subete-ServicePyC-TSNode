@@ -15,7 +15,7 @@ info:
     - Los campos del JSON van en camelCase.
     - Nadie lee la base de datos de otro servicio.
 
-    **Alcances (propuesta, a confirmar con el líder del gateway):**
+    **Alcances (registrados en el gateway del clúster):**
     `perfiles:leer` para lecturas, `perfiles:escribir` para crear, editar y
     desactivar perfiles, y `calificaciones:escribir` para crear calificaciones.
   contact:
@@ -287,8 +287,8 @@ components:
           tokenUrl: http://localhost:8080/token
           scopes:
             'perfiles:leer': Consultar perfiles y calificaciones
-            'perfiles:escribir': Crear, editar y desactivar perfiles (propuesta)
-            'calificaciones:escribir': Crear calificaciones (propuesta)
+            'perfiles:escribir': Crear, editar y desactivar perfiles
+            'calificaciones:escribir': Crear calificaciones
     cabeceraSecreta:
       type: apiKey
       in: header
